@@ -6,7 +6,6 @@ import { uploadToR2 } from "@/lib/r2";
 import { expireStaleTranslations } from "@/lib/translate/expire";
 import { planBatches } from "@/lib/vision/structured";
 import { enqueueBatches } from "@/lib/jobs/batches";
-import { isSarvamEnabled, sarvamCanRead } from "@/lib/sarvam/client";
 import { isSupportedLanguage, LANGUAGE_NAMES } from "@/lib/sarvam/languages";
 import { mirrorJobStatus } from "@/lib/firebase-admin";
 import { logError } from "@/lib/error-logger";
@@ -133,16 +132,9 @@ export async function POST(request: NextRequest) {
     const job = rows[0];
 
     // Enqueue one batch row per planned page range; the cron worker drains them.
-    // PDF/image units are read by Sarvam Doc AI first (jobs/sarvam-ocr.ts) so
-    // Claude only has to translate + structure the extracted text. A DOCX has no
-    // pixels, and Sarvam can't read every format we accept (WebP), so those go
-    // straight to Claude.
-    await enqueueBatches(
-      job.id,
-      "translate",
-      plan.batches,
-      isSarvamEnabled() && plan.kind !== "text" && sarvamCanRead(mime, file.name)
-    );
+    // Every unit goes straight to Claude, which reads the pages itself (see
+    // lib/translate/run.ts for why Sarvam is no longer in this path).
+    await enqueueBatches(job.id, "translate", plan.batches);
     track(EVENTS.TRANSLATE_STARTED, {
       userId: user.id,
       insertId: `xlate_start:${job.id}`,
@@ -154,7 +146,7 @@ export async function POST(request: NextRequest) {
         batches: plan.batches.length,
         source_kind: plan.kind,
         target_language: targetLanguage,
-        via_sarvam: isSarvamEnabled() && plan.kind !== "text" && sarvamCanRead(mime, file.name),
+        via_sarvam: false,
         file_bytes: file.size,
       },
     });

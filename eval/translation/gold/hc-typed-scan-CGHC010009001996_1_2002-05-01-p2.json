@@ -1,0 +1,57 @@
+{
+  "id": "hc-typed-scan-CGHC010009001996_1_2002-05-01-p2",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "[margin: ⟦?107⟧]\n[margin: ⟦?⟧]\n\nरिट याचिका कंमाक 450/1996\n\nदाउ निरंजनलाल गुप्ता\n– विरुद्ध –\nकेन्द्रीय शासन एवं अन्य\n\nआदेश दिनांक – 01/05/2002\n\nक्या लॉ जरनल में प्रकाशित किया जाय – जी हॉ\nक्या समाचार पत्र संवाददाता एवं वार्ता\nइत्यादि अवलोकन कर सकें – जी हॉ\nक्या प्रतिलिपि प्रदान की जाय – निःशुल्क सभी\nपक्षकारों को\n\nSd/-\nFakhruddin\nJudge\n01/05/2002"
+    }
+  ],
+  "translation": "[margin: [? 107]]\n[margin: [unclear]]\n\nWrit Petition No. 450/1996\n\nDau Niranjanlal Gupta\n– Versus –\nCentral Government and Others\n\nDate of Order – 01/05/2002\n\nWhether to be published in Law Journal – Yes\nWhether newspaper correspondents and news agencies\netc. may peruse – Yes\nWhether copy be supplied – Free of cost to all\nparties\n\nSd/-\nFakhruddin\nJudge\n01/05/2002",
+  "critical": [
+    {
+      "kind": "case_no",
+      "value": "Writ Petition No. 450/1996"
+    },
+    {
+      "kind": "name",
+      "value": "Dau Niranjanlal Gupta"
+    },
+    {
+      "kind": "name",
+      "value": "Central Government"
+    },
+    {
+      "kind": "date",
+      "value": "01/05/2002"
+    },
+    {
+      "kind": "name",
+      "value": "Fakhruddin"
+    },
+    {
+      "kind": "other",
+      "value": "Whether to be published in Law Journal – Yes"
+    },
+    {
+      "kind": "other",
+      "value": "Whether newspaper correspondents and news agencies etc. may peruse – Yes"
+    },
+    {
+      "kind": "other",
+      "value": "Whether copy be supplied – Free of cost to all parties"
+    },
+    {
+      "kind": "number",
+      "value": "107"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.672Z"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "hc-form-handwritten-CGHC010005201991_1_1991-04-10-p2",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "I-HC—78\nउच्च न्यायालय, मध्यप्रदेश, जबलपुर\n[margin: (27)]\nमामला क्रमांक ⟦?Cr.A. 36/91⟧ सन् 199\nआदेश पत्रक (पूर्वानुबद्ध)\nआदेश का दिनांक तथा आदेश क्रमांक | हस्ताक्षर सहित आदेश | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अन्तिम आदेश\n[margin: ⟦?13-3-91⟧ ⟦?D/fixed⟧ ⟦?⟧]\n⟦?10-4-91⟧\nSmt. J. Choudhury\nhas filed appeal on behalf\nof four appellants and one\nManohar. That appeal\nhas been admitted by us\ntoday. Their present appeal\nis mere duplication. Since the\n~~the~~ appeal has already\nbeen admitted, this appeal\nis rendered infructuous.\nKu. Meena Khera will argue\nthe appeal on behalf of these\nfour appellants in addition\nto Smt. Choudhury in that\nappeal. Records received\nin this appeal be transferred\nin the said appeal.\n[margin: ⟦?30⟧ ⟦?ad⟧ ⟦?15⟧ ⟦?rea⟧ ⟦?e⟧ ⟦?8⟧ ⟦?a⟧]\nSd/-\nJudge\nSd/-\nJudge\n[margin: ⟦?CS⟧]"
+    }
+  ],
+  "translation": "I-HC—78\nउच्च न्यायालय, मध्यप्रदेश, जबलपुर\n[हाशिया: (27)]\nमामला क्रमांक [? दा.अ. 36/91] सन् 199\nआदेश पत्रक (पूर्वानुबद्ध)\nआदेश का दिनांक तथा आदेश क्रमांक | हस्ताक्षर सहित आदेश | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अन्तिम आदेश\n[हाशिया: [? 13-3-91] [? दिनांक नियत] [unclear]]\n[? 10-4-91]\nश्रीमती जे. चौधरी\nने चार अपीलार्थियों तथा एक\nमनोहर की ओर से अपील प्रस्तुत की है। वह अपील\nआज हमारे द्वारा\nग्रहण की गई है। उनकी वर्तमान अपील\nमात्र दोहराव है। चूंकि [? अन्य]\n~~वह~~ अपील पहले ही\nग्रहण की जा चुकी है, यह अपील\nनिष्फल हो गई है।\nकु. मीना खेड़ा उस\nअपील में श्रीमती चौधरी के\nअतिरिक्त इन\nचार अपीलार्थियों की ओर से\nअपील पर तर्क प्रस्तुत करेंगी। इस अपील में\nप्राप्त अभिलेख उक्त\nअपील में अंतरित किए जाएं।\n[हाशिया: [? 30] [? ad] [? 15] [? rea] [? e] [? 8] [? a]]\nह./-\nन्यायाधीश\nह./-\nन्यायाधीश\n[हाशिया: [? CS]]",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "I-HC—78"
+    },
+    {
+      "kind": "name",
+      "value": "उच्च न्यायालय, मध्यप्रदेश, जबलपुर"
+    },
+    {
+      "kind": "number",
+      "value": "(27)"
+    },
+    {
+      "kind": "case_no",
+      "value": "दा.अ. 36/91"
+    },
+    {
+      "kind": "date",
+      "value": "13-3-91"
+    },
+    {
+      "kind": "date",
+      "value": "10-4-91"
+    },
+    {
+      "kind": "name",
+      "value": "श्रीमती जे. चौधरी"
+    },
+    {
+      "kind": "number",
+      "value": "चार अपीलार्थियों"
+    },
+    {
+      "kind": "name",
+      "value": "मनोहर"
+    },
+    {
+      "kind": "name",
+      "value": "कु. मीना खेड़ा"
+    },
+    {
+      "kind": "outcome",
+      "value": "यह अपील निष्फल हो गई है"
+    },
+    {
+      "kind": "outcome",
+      "value": "इस अपील में प्राप्त अभिलेख उक्त अपील में अंतरित किए जाएं"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.669Z"
+}

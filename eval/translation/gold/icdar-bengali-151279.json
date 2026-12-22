@@ -1,0 +1,33 @@
+{
+  "id": "icdar-bengali-151279",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "“ ড্রাইভার আমাকে বাড়ির দিকে নিয়ে যায়নি । ১৯৩৪ সালে ভ্যানিশিং শ্যাডো ছবি দিয়ে তার চলচ্চিত্রে অভিষেক হয়। আমি ভয় পাচ্ছি, তুমি বাঁচবে কিনা ভেবে আপনি তাকে অবজ ্ ঞা করলেন । □ নৈতিকতা সম্বন্ধে ঈশ্বরের মানগুলো কী ?"
+    }
+  ],
+  "translation": "ID - 85590\n\n\"The driver did not take me towards the\nhouse.\nIn 1934 his film debut took place with the film Vanishing Shadow\n.\nI am afraid, whether you will survive or not\nthinking, you disregarded him\n□ What are God's standards regarding morality\n?",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "85590"
+    },
+    {
+      "kind": "date",
+      "value": "1934"
+    },
+    {
+      "kind": "name",
+      "value": "Vanishing Shadow"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:05.425Z"
+}

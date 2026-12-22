@@ -98,6 +98,12 @@ export function creditPeriodEnd(
  */
 type Rate = { input: number; output?: number; cacheRead?: number; cacheWrite?: number };
 const RATES: Record<string, Rate> = {
+  // The 5.5 generation, used by translation (router, Sonnet, Opus) and the JSON
+  // repair step. Without these rows Opus 5.5 and Haiku 5.5 matched no prefix and
+  // metered as FREE, and "claude-sonnet-5-5" fell through to the Sonnet 5 row.
+  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
   "claude-opus-4-8": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
   // Sonnet 5 is billed at LIST price even while Anthropic's introductory rate
   // ($2/$10, through 2026-08-31) is in force: metering the higher number keeps

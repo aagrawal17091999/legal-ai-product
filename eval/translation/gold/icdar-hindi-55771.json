@@ -1,0 +1,29 @@
+{
+  "id": "icdar-hindi-55771",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "अर्थशास्त्र बहुत प्राचीन विद्या है । अर्थशास्त्र अगर किसी व्यक्ति के पास मुद्रा है तो वह अपनी इच्छानुसार खरीद सकता है । अर्थशास्त्र की प्रधानता होना स्वाभाविक है । अर्थशास्त्र शब्द स्टैगफ्लेशन उस स्थिति को दर्शाता है जब मुद्रास्फीति की दर और बेरोजगारी दर ही उच्च रहते ।"
+    }
+  ],
+  "translation": "111310\n\nEconomics is a very ancient discipline.\nEconomics: if a person has\nmoney, then he can buy according to his wish.\nHe can buy. Of economics\nthe predominance is natural, economics\nthe word stagflation [? \"स्टैगफलशन\"] that situation\ndenotes when the rate of inflation\nand the rate of unemployment both remain high.",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "111310"
+    },
+    {
+      "kind": "other",
+      "value": "stagflation"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:10.764Z"
+}

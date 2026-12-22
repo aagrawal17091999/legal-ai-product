@@ -1,0 +1,49 @@
+{
+  "id": "icdar-telugu-183266",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "మరియు అతడు ఇశ్రా యేలీయుల యధిపతులందరిని యాజకులను లేవీయులను సమకూర్చెను . ఇది చాలా ఇతర దేశాల కంటే గణనీయంగా అధిక సంఖ్యలో ఉంటుంది. ఆయన సాధారణ విశ్వబ్రాహ్మణ కుటుంబం నుంచి ఎదిగివచ్చి విశ్వ కుటుంబం కోసం నిలిచి పోరాడాడు. ఆయనను ప్రవాస భారతీయులు అభినవ ఘంటసాల అని పిలుస్తారు."
+    }
+  ],
+  "translation": "377291\n\nAnd he gathered together all the chiefs of the Israelites, the priests\n\nand the Levites.\n\nThis is significantly higher in number than in many other countries.\n\nHe rose from an ordinary Vishwabrahmin family and stood up and fought for the Vishwa\n\ncommunity.\n\nHe is called Abhinava Ghantasala by Non-Resident Indians",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "377291"
+    },
+    {
+      "kind": "other",
+      "value": "Israelites"
+    },
+    {
+      "kind": "other",
+      "value": "Levites"
+    },
+    {
+      "kind": "other",
+      "value": "Vishwabrahmin"
+    },
+    {
+      "kind": "other",
+      "value": "Vishwa"
+    },
+    {
+      "kind": "name",
+      "value": "Abhinava Ghantasala"
+    },
+    {
+      "kind": "other",
+      "value": "Non-Resident Indians"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:26.100Z"
+}

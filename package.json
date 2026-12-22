@@ -7,10 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs --experimental-test-module-mocks --test \"src/lib/chat/__tests__/*.test.ts\" \"src/lib/docchat/__tests__/*.test.ts\" \"src/lib/rag/__tests__/*.test.ts\" \"src/lib/sarvam/__tests__/*.test.ts\" \"src/lib/billing/__tests__/*.test.ts\" \"src/lib/analytics/__tests__/*.test.ts\" \"src/lib/referrals/__tests__/*.test.ts\"",
+    "test": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs --experimental-test-module-mocks --test \"src/lib/chat/__tests__/*.test.ts\" \"src/lib/docchat/__tests__/*.test.ts\" \"src/lib/rag/__tests__/*.test.ts\" \"src/lib/sarvam/__tests__/*.test.ts\" \"src/lib/billing/__tests__/*.test.ts\" \"src/lib/analytics/__tests__/*.test.ts\" \"src/lib/referrals/__tests__/*.test.ts\" \"src/lib/translate/__tests__/*.test.ts\"",
     "eval:retrieval": "node scripts/eval_retrieval.mjs",
     "eval:docchat": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs scripts/eval_docchat.mts",
     "eval:research": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs scripts/eval_research_cost.mts",
+    "eval:translate": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs scripts/eval_translation.mts",
     "measure:overlap": "node --experimental-strip-types --import ./scripts/ts-test-register.mjs scripts/measure_chunk_overlap.mts"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
     "mixpanel-browser": "^2.81.0",
     "next": "16.2.2",
     "pdf-lib": "^1.17.1",
+    "sharp": "^0.34.5",
     "pg": "^8.20.0",
     "pgvector": "^0.2.1",
     "puppeteer-core": "^25.2.1",

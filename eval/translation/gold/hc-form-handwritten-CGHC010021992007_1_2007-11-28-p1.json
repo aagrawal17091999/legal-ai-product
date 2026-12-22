@@ -1,0 +1,81 @@
+{
+  "id": "hc-form-handwritten-CGHC010021992007_1_2007-11-28-p1",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "XI-HC-22\n[stamp: ⟦?⟧ B/3 482 ⟦?⟧]\nउच्च न्यायालय, छत्तीसगढ़, बिलासपुर\nP.U.D\n[stamp: ⟦?Single Bench⟧]\nआदेश पत्रक\nमामला क्रमांक Cr. M.P. 27 सन् 2007\nIn reference विरुद्ध State of C.G. through P-S Durg.\n[margin: (12)]\n\n| आदेश का दिनांक आदेश क्रमांक सहित | आदेश हस्ताक्षर सहित | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अन्तिम आदेश |\n|---|---|---|\n| | | 23-01-07<br>P.U.D. Registered as ⟦?misc⟧ in comp of R(J) order dated -19-01-07 in the reference made by court of 8th A.S.J. (F.T.C.) Durg in Connection with M.J.C. - S.T.N. 35/76<br>L.C record attached |"
+    }
+  ],
+  "translation": "XI-HC-22\n[stamp: [? APPLICATION U/S] 482 [? Cr.P.C.]]\nHigh Court, Chhattisgarh, Bilaspur\nP.U.D\n[stamp: [? Single Bench]]\nOrder Sheet\nCase No. Cr. M.P. 27 Year 2007\nIn reference Versus State of C.G. through P-S Durg.\n[margin: (12)]\n\n| Date of Order with Order Number | Order with Signature | Final Orders of the Deputy Registrar in Office Matters |\n|---|---|---|\n| | | 23-01-07<br>P.U.D. Registered as [? misc] in comp of R(J) order dated -19-01-07 in the reference made by court of 8th A.S.J. (F.T.C.) Durg in Connection with M.J.C. - S.T.N. 35/76<br>L.C record attached |",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "XI-HC-22"
+    },
+    {
+      "kind": "section",
+      "value": "482"
+    },
+    {
+      "kind": "other",
+      "value": "Cr.P.C."
+    },
+    {
+      "kind": "name",
+      "value": "High Court, Chhattisgarh, Bilaspur"
+    },
+    {
+      "kind": "case_no",
+      "value": "Cr. M.P. 27 Year 2007"
+    },
+    {
+      "kind": "name",
+      "value": "State of C.G."
+    },
+    {
+      "kind": "name",
+      "value": "P-S Durg"
+    },
+    {
+      "kind": "number",
+      "value": "(12)"
+    },
+    {
+      "kind": "date",
+      "value": "23-01-07"
+    },
+    {
+      "kind": "outcome",
+      "value": "Registered as [? misc]"
+    },
+    {
+      "kind": "other",
+      "value": "R(J)"
+    },
+    {
+      "kind": "date",
+      "value": "19-01-07"
+    },
+    {
+      "kind": "name",
+      "value": "8th A.S.J. (F.T.C.) Durg"
+    },
+    {
+      "kind": "case_no",
+      "value": "M.J.C. - S.T.N. 35/76"
+    },
+    {
+      "kind": "other",
+      "value": "L.C record attached"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.672Z"
+}

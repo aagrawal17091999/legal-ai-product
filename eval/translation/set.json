@@ -1,0 +1,982 @@
+{
+  "version": 1,
+  "note": "Built by build_set.py. Page images and sources are in data/items/<id>/ (gitignored, rebuilt from public sources).",
+  "items": [
+    {
+      "id": "sc-hin-2022_6_1148_1150",
+      "category": "typed-digital",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 3,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/regional/2022_6_1148_1150_HIN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_6_1148_1150_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-hin-2019_5_1163_1168",
+      "category": "typed-digital",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 4,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/regional/2019_5_1163_1168_HIN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_5_1163_1168_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-mar-2023_3_673_675",
+      "category": "typed-digital",
+      "source_language": "Marathi",
+      "target_language": "English",
+      "pages": 4,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/regional/2023_3_673_675_MAR.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_3_673_675_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-guj-2022_7_596_599",
+      "category": "typed-digital",
+      "source_language": "Gujarati",
+      "target_language": "English",
+      "pages": 4,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/regional/2022_7_596_599_GUJ.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_7_596_599_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-ben-2021_9_602_606",
+      "category": "typed-digital",
+      "source_language": "Bengali",
+      "target_language": "English",
+      "pages": 6,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2021/regional/2021_9_602_606_BEN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2021/english/2021_9_602_606_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-tam-2022_1_807_812",
+      "category": "typed-digital",
+      "source_language": "Tamil",
+      "target_language": "English",
+      "pages": 6,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/regional/2022_1_807_812_TAM.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_1_807_812_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-tel-2023_1_783_786",
+      "category": "typed-digital",
+      "source_language": "Telugu",
+      "target_language": "English",
+      "pages": 6,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/regional/2023_1_783_786_TEL.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_1_783_786_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-kan-2019_6_938_940",
+      "category": "typed-digital",
+      "source_language": "Kannada",
+      "target_language": "English",
+      "pages": 3,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/regional/2019_6_938_940_KAN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_6_938_940_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-mal-2021_9_23_28",
+      "category": "typed-digital",
+      "source_language": "Malayalam",
+      "target_language": "English",
+      "pages": 7,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2021/regional/2021_9_23_28_MAL.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2021/english/2021_9_23_28_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-ori-2019_2_1084_1088",
+      "category": "typed-digital",
+      "source_language": "Odia",
+      "target_language": "English",
+      "pages": 5,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/regional/2019_2_1084_1088_ORI.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2019/english/2019_2_1084_1088_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-pun-2020_3_970_974",
+      "category": "typed-digital",
+      "source_language": "Punjabi",
+      "target_language": "English",
+      "pages": 5,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2020/regional/2020_3_970_974_PUN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2020/english/2020_3_970_974_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-urd-2023_5_639_643",
+      "category": "typed-digital",
+      "source_language": "Urdu",
+      "target_language": "English",
+      "pages": 4,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/regional/2023_5_639_643_URD.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2023/english/2023_5_639_643_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-hin-scan-2018_2_548_552",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 6,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2018/regional/2018_2_548_552_HIN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2018/english/2018_2_548_552_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "sc-hin-scan-2022_6_1143_1147",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 6,
+      "source": "source.pdf",
+      "reference_translation": "ref.en.txt",
+      "reference_kind": "official",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/regional/2022_6_1143_1147_HIN.pdf",
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_6_1143_1147_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "photo-hin-2022_6_1148_1150",
+      "category": "photo",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 2,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "derived_from": "sc-hin-2022_6_1148_1150",
+      "origin": {
+        "dataset": "simulated from sc-hin-2022_6_1148_1150"
+      }
+    },
+    {
+      "id": "photo-hin-2019_5_1163_1168",
+      "category": "photo",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 2,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "derived_from": "sc-hin-2019_5_1163_1168",
+      "origin": {
+        "dataset": "simulated from sc-hin-2019_5_1163_1168"
+      }
+    },
+    {
+      "id": "sc-en-2022_6_1148_1150",
+      "category": "typed-digital",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 3,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "transcript-of",
+      "reference_item": "sc-hin-2022_6_1148_1150",
+      "origin": {
+        "dataset": "indian-supreme-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2022/english/2022_6_1148_1150_EN.pdf"
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010005201991_1_1991-04-10-p2",
+      "category": "form-handwritten",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=1991/court=22_18/bench=cghccisdb/CGHC010005201991_1_1991-04-10.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010097802007_1_2010-08-31-p2",
+      "category": "form-handwritten",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2010/court=22_18/bench=cghccisdb/CGHC010097802007_1_2010-08-31.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010127612011_1_2012-06-22-p2",
+      "category": "form-handwritten",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2012/court=22_18/bench=cghccisdb/CGHC010127612011_1_2012-06-22.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010158302008_1_2010-02-26-p2",
+      "category": "form-handwritten",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2010/court=22_18/bench=cghccisdb/CGHC010158302008_1_2010-02-26.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010166992008_1_2010-01-04-p2",
+      "category": "form-handwritten",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2010/court=22_18/bench=cghccisdb/CGHC010166992008_1_2010-01-04.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-form-handwritten-CGHC010021992007_1_2007-11-28-p1",
+      "category": "form-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2007/court=22_18/bench=cghccisdb/CGHC010021992007_1_2007-11-28.pdf"
+        ],
+        "source_pages": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hc-typed-scan-CGHC010009001996_1_2002-05-01-p2",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2002/court=22_18/bench=cghccisdb/CGHC010009001996_1_2002-05-01.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-typed-scan-CGHC010021241996_1_1996-08-12-p1",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=1996/court=22_18/bench=cghccisdb/CGHC010021241996_1_1996-08-12.pdf"
+        ],
+        "source_pages": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hc-typed-scan-CGHC010035741999_1_2007-01-24-p1",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2007/court=22_18/bench=cghccisdb/CGHC010035741999_1_2007-01-24.pdf"
+        ],
+        "source_pages": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "hc-typed-scan-CGHC010036602013_1_2013-04-03-p2",
+      "category": "typed-scan",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2013/court=22_18/bench=cghccisdb/CGHC010036602013_1_2013-04-03.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-english-scan-CGHC010085932010_1_2011-08-17-p2",
+      "category": "english-scan",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2011/court=22_18/bench=cghccisdb/CGHC010085932010_1_2011-08-17.pdf"
+        ],
+        "source_pages": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "hc-english-scan-CGHC010029622001_1_2002-05-03-p1",
+      "category": "english-scan",
+      "source_language": "English",
+      "target_language": "Hindi",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "indian-high-court-judgments (CC-BY-4.0)",
+        "urls": [
+          "https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2002/court=22_18/bench=cghccisdb/CGHC010029622001_1_2002-05-03.pdf"
+        ],
+        "source_pages": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "icdar-hindi-66786",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/66786.jpg"
+      }
+    },
+    {
+      "id": "icdar-hindi-62390",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/62390.jpg"
+      }
+    },
+    {
+      "id": "icdar-hindi-50371",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/50371.jpg"
+      }
+    },
+    {
+      "id": "icdar-hindi-46988",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/46988.jpg"
+      }
+    },
+    {
+      "id": "icdar-hindi-17692",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/17692.jpg"
+      }
+    },
+    {
+      "id": "icdar-hindi-55771",
+      "category": "handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Hindi/55771.jpg"
+      }
+    },
+    {
+      "id": "icdar-bengali-151279",
+      "category": "handwritten",
+      "source_language": "Bengali",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Bengali/151279.jpg"
+      }
+    },
+    {
+      "id": "icdar-bengali-165490",
+      "category": "handwritten",
+      "source_language": "Bengali",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Bengali/165490.jpg"
+      }
+    },
+    {
+      "id": "icdar-telugu-159260",
+      "category": "handwritten",
+      "source_language": "Telugu",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Telugu/159260.jpg"
+      }
+    },
+    {
+      "id": "icdar-telugu-183266",
+      "category": "handwritten",
+      "source_language": "Telugu",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "reference_transcript": "ref.transcript.txt",
+      "origin": {
+        "dataset": "ICDAR 2024 HWD, PLHWTR-1.0 training set (IIIT Hyderabad)",
+        "file": "Telugu/183266.jpg"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_e4038b335f",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://samajjagran.in/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-20-at-16.40.54.jpeg",
+        "page_url": "https://samajjagran.in/journalists-bike-stolen-during-tilak-ceremony-complaint/"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_9280938708",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HAidcoXacAI4MDZ.jpg",
+        "page_url": "https://x.com/AapkiaawaazUp1/status/2020037555727790500"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_0ac91efa3d",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2026/06/10/92bb0f4c-1cc3-4598-af5c-1a29255f6bc6_1781061094925.jpg",
+        "page_url": "https://www.bhaskar.com/local/mp/shajapur/news/shajapur-farmer-taapri-burnt-threat-letter-29-lakh-demand-138154818.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_3b64947099",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2023/02/06/d3b6018c-5584-466d-819b-b7f5995e12ee_1675686496139.jpg",
+        "page_url": "https://www.bhaskar.com/local/uttar-pradesh/prayagraj/karchana/news/bajrang-dal-gave-tahrir-130890967.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_518c6a3842",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2023/07/09/16d04929-7487-4c15-bb0f-1e3ab07854f8_1688895229707.jpg",
+        "page_url": "https://www.bhaskar.com/local/uttar-pradesh/prayagraj/meja/news/husband-got-his-studies-done-by-selling-land-wife-changed-after-getting-job-131507142.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_5cddf591d4",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2025/04/16/3fee6e97-e7e1-4575-96a0-7a70ff7f5818_1744794998197.jpg",
+        "page_url": "https://www.bhaskar.com/local/uttar-pradesh/unnao/dipwal/news/elderly-woman-accused-her-sons-of-theft-134849085.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_cda67fc15a",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HG6O2OLaoAAQNHc.jpg",
+        "page_url": "https://x.com/Gyanend32683581/status/2048731945421685236"
+      }
+    },
+    {
+      "id": "web-hindi-hi1_1a26d48455",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2022/08/17/img-20220807-wa0065kjkj_1660742003.jpg",
+        "page_url": "https://www.bhaskar.com/local/uttar-pradesh/kanpur/news/fir-was-not-written-against-cabinet-minister-rakesh-sachan-even-on-the-orders-of-the-court-in-front-of-the-power-of-power-the-courts-letter-went-viral-130197740.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi2_862583751e",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://images.bhaskarassets.com/web2images/521/2023/04/12/0ec9eb7b-3c04-4f8d-9201-c9eef79148b2_1681241745440.jpg",
+        "page_url": "https://www.bhaskar.com/local/uttar-pradesh/kasganj/news/election-for-the-post-of-director-is-to-be-held-tomorrow-son-said-dabangg-took-me-sitting-in-the-car-in-front-of-me-131154525.html"
+      }
+    },
+    {
+      "id": "web-hindi-hi2_d5661cd542",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HJGRrIxbMAENF9T.jpg",
+        "page_url": "https://x.com/uptodaysamachar/status/2058586763254477017"
+      }
+    },
+    {
+      "id": "web-hindi-hi6_7eadbe42a4",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HIqbjTnbMAAVcWt.jpg",
+        "page_url": "https://x.com/JusticeForA2Z/status/2056627275853082760"
+      }
+    },
+    {
+      "id": "web-hindi-hi6_9e76a97b15",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HJFBCYRbEAEQpLE.jpg",
+        "page_url": "https://x.com/AmitSingh132144/status/2058498038054985985"
+      }
+    },
+    {
+      "id": "web-hindi-hi6_c776f47230",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/EC-69ZaX4AYn8bo.jpg",
+        "page_url": "https://twitter.com/sumanbauddh"
+      }
+    },
+    {
+      "id": "web-hindi-hi6_8298ab9583",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HKsjMKnboAAEORu.jpg",
+        "page_url": "https://x.com/anju10Yadav/status/2065783608594575732"
+      }
+    },
+    {
+      "id": "web-hindi-hi6_caf6af08f6",
+      "category": "real-handwritten",
+      "source_language": "Hindi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/Dfd1Dh9XUAEEMX7.jpg",
+        "page_url": "https://twitter.com/ishivamagg"
+      }
+    },
+    {
+      "id": "web-marathi-hi7_a49725fa21",
+      "category": "real-handwritten",
+      "source_language": "Marathi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://nepalnamcha.com/wp-content/uploads/2023/02/IMG-20230216-WA0016-709x1024.jpg",
+        "page_url": "https://nepalnamcha.com/tourism/21898/"
+      }
+    },
+    {
+      "id": "web-marathi-mr3_a45a4ca93f",
+      "category": "real-handwritten",
+      "source_language": "Marathi",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://imgv2-2-f.scribdassets.com/img/document/832872910/original/784dfe8f57/1?v=1",
+        "page_url": "https://www.scribd.com/document/832872910/वाचनालय-तक-रार-अर-ज"
+      }
+    },
+    {
+      "id": "web-urdu-ur_3c5bb6152f",
+      "category": "real-handwritten",
+      "source_language": "Urdu",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/HIm1REtXEAAWW1P.jpg",
+        "page_url": "https://x.com/ia_rajpoot/status/2056374060632674688"
+      }
+    },
+    {
+      "id": "web-urdu-ur2_2f4d77a406",
+      "category": "real-handwritten",
+      "source_language": "Urdu",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://pbs.twimg.com/media/G9sxXwkaoAAwLhw.jpg",
+        "page_url": "https://x.com/miankhuramwatto/status/2007252346368340173"
+      }
+    },
+    {
+      "id": "web-bengali-bn2_91b0300a99",
+      "category": "real-handwritten",
+      "source_language": "Bengali",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://i.ytimg.com/vi/OoL_v-Deijw/maxresdefault.jpg",
+        "page_url": "https://www.youtube.com/watch?v=OoL_v-Deijw"
+      }
+    },
+    {
+      "id": "web-tamil-ta3_bb4541400f",
+      "category": "real-handwritten",
+      "source_language": "Tamil",
+      "target_language": "English",
+      "pages": 1,
+      "source": "source.pdf",
+      "reference_translation": null,
+      "reference_kind": "gold",
+      "origin": {
+        "dataset": "open web (news and social media posts)",
+        "image_url": "https://media.assettype.com/dailythanthi/import/h-upload/2024/05/04/1620105-congress.webp?w=1200&ar=40:21&auto=format%2Ccompress&ogImage=true&mode=crop&enlarge=true&overlay=false&overlay_position=bottom&overlay_width=100",
+        "page_url": "https://www.dailythanthi.com/news/tamilnadu/killed-by-party-feud-the-complaint-letter-written-by-jayakumar-was-released-shocking-information-1104317"
+      }
+    }
+  ]
+}

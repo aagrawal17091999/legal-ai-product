@@ -1,0 +1,41 @@
+{
+  "id": "icdar-telugu-159260",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "ఆయన ప్రత్యేక పయినీరు , అంటే పూర్తికాల పరిచారకుడు కూడాను . నీవు ఎవనియెదుట మాటలను ఉచ్చరించితివి ? ఎవని ఊపిరి నీలోనుండి బయలుదేరినది ? ఫేస్తు ఆ దేశాధికారమునకు వచ్చిన మూడు దినములకు కైసరయనుండి యెరూషలేమునకు వెళ్లెను . అందుకని , ఆయన విచారించడంలో ఆశ్చర్యమేమీ లేదు ! తన ప్రాణాన్ని కాపాడుకునే ప్రయత్నంలో ఆయన దేవుని ధర్మశాస్త్రాన్ని ఉల్లంఘిస్తాడా ? దేవుని వాక్యం ఆ రాజు హృదయాన్ని అంత లోతున ఎందుకు స్పర్శించిందంటారు ?"
+    }
+  ],
+  "translation": "376255\n\nHe is also a special pioneer, that is, a full-time minister.\nTo whom have you uttered words? Whose breath\ncame forth from you?\nThree days after Festus came to the governorship of that province, from Caesarea\nhe went to Jerusalem.\nTherefore, it is no wonder that he grieved!\nIn an attempt to save his own life, will he violate God's\nLaw?\nWhy would you say God's word touched that king's heart so\ndeeply?",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "376255"
+    },
+    {
+      "kind": "name",
+      "value": "Festus"
+    },
+    {
+      "kind": "name",
+      "value": "Caesarea"
+    },
+    {
+      "kind": "name",
+      "value": "Jerusalem"
+    },
+    {
+      "kind": "other",
+      "value": "Three days"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:16.932Z"
+}

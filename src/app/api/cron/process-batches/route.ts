@@ -28,7 +28,7 @@ import {
 } from "@/lib/jobs/sarvam-ocr";
 import { isSarvamEnabled } from "@/lib/sarvam/client";
 import { ocrBatchConfig } from "@/lib/ocr/ocr";
-import { translateBatchConfig, batchLooksUntranslated } from "@/lib/translate/translate";
+import { runTranslationBatch } from "@/lib/translate/run";
 import { assembleOcrJob } from "@/lib/ocr/process";
 import { assembleTranslationJob } from "@/lib/translate/process";
 import { mirrorJobStatus } from "@/lib/firebase-admin";
@@ -117,23 +117,12 @@ async function processOne(
   source: JobSource,
   buffer: Buffer
 ): Promise<void> {
-  // How far Sarvam got decides three things at once: which text Claude is handed,
-  // which prompt framing it gets, and which model tier runs it.
-  //   translated_text → Sarvam read AND translated; Claude only structures (Haiku)
-  //   ocr_text        → Sarvam read; Claude translates + structures     (Haiku)
-  //   neither         → Claude reads the pixels too                     (Sonnet)
-  // The two Haiku tiers are speculative: Haiku is cheap but does not reliably
-  // translate, so a translation batch whose output comes back in the source
-  // script is redone on the strong model below.
-  const translatedText = batch.translated_text?.trim() || null;
-  const ocrText = batch.ocr_text?.trim() || null;
-  const claudeText = translatedText ?? ocrText;
-  const mode = translatedText ? "pretranslated" : ocrText ? "text" : "vision";
-  const cfg =
-    batch.job_kind === "ocr"
-      ? ocrBatchConfig(mode !== "vision")
-      : translateBatchConfig(source.target_language ?? "", mode);
-  // Meter this batch's vision call against the job owner's wallet. One
+  const plan = {
+    index: batch.batch_index,
+    pageStart: batch.page_start,
+    pageEnd: batch.page_end,
+  };
+  // Meter this batch's model calls against the job owner's wallet. One
   // usage_events row per batch; debits accumulate across the job's batches.
   const { result } = await withMeter(
     {
@@ -142,54 +131,20 @@ async function processOne(
       refId: batch.job_id,
     },
     async () => {
-      const plan = {
-        index: batch.batch_index,
-        pageStart: batch.page_start,
-        pageEnd: batch.page_end,
-      };
-      let r = await runBatch(
-        buffer,
-        source.source_mime,
-        source.source_filename,
-        plan,
-        cfg.prompt,
-        cfg.feature,
-        cfg.model,
-        cfg.schema,
-        claudeText
-      );
-
-      // Haiku sometimes structures a page perfectly and translates none of it,
-      // which every other check in the pipeline would wave through as a success.
-      // Catch it on the output and redo the batch on the strong model. Both calls
-      // land in this one usage event, so an escalated batch is billed for what it
-      // actually cost.
-      if (
-        batch.job_kind === "translate" &&
-        cfg.model &&
-        batchLooksUntranslated(r, source.target_language ?? "", claudeText)
-      ) {
-        logError({
-          category: "extraction",
-          message:
-            `Batch ${batch.id} came back untranslated on ${cfg.model} — ` +
-            `escalating to the strong model.`,
-          severity: "warning",
-          metadata: { feature: "translate_escalate", jobId: batch.job_id, model: cfg.model },
-        });
-        r =
-          (await runBatch(
-            buffer,
-            source.source_mime,
-            source.source_filename,
-            plan,
-            cfg.prompt,
-            cfg.feature,
-            undefined,
-            cfg.schema,
-            claudeText
-          )) ?? r;
-      }
+      // Translation: every page is routed to Sonnet or Opus by how hard it is to
+      // read, and the model reads the page itself (see lib/translate/run.ts).
+      // Any Sarvam text left on a unit from before this change is ignored.
+      const r =
+        batch.job_kind === "translate"
+          ? await runTranslationBatch({
+              jobId: batch.job_id,
+              buffer,
+              mime: source.source_mime,
+              filename: source.source_filename,
+              targetLanguage: source.target_language ?? "",
+              batch: plan,
+            })
+          : await runOcrBatch(batch, source, buffer, plan);
 
       // A failed attempt may still have consumed some tokens before the call
       // errored/parsed empty. Don't bill the user for it — only a successful
@@ -203,6 +158,29 @@ async function processOne(
   } else {
     await recordBatchFailure(batch.id, batch.attempts, "Vision call failed for this batch.");
   }
+}
+
+/** OCR: Claude structures Sarvam's text when Sarvam read the pages (Haiku),
+ *  and reads the pixels itself when it didn't. */
+function runOcrBatch(
+  batch: BatchRow,
+  source: JobSource,
+  buffer: Buffer,
+  plan: { index: number; pageStart: number | null; pageEnd: number | null }
+) {
+  const ocrText = batch.ocr_text?.trim() || null;
+  const cfg = ocrBatchConfig(ocrText != null);
+  return runBatch(
+    buffer,
+    source.source_mime,
+    source.source_filename,
+    plan,
+    cfg.prompt,
+    cfg.feature,
+    cfg.model,
+    cfg.schema,
+    ocrText
+  );
 }
 
 /**

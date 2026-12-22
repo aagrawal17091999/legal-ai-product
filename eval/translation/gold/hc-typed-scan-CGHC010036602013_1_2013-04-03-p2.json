@@ -1,0 +1,85 @@
+{
+  "id": "hc-typed-scan-CGHC010036602013_1_2013-04-03-p2",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "[margin: ⟦?⟧/13]\n[seal: S] X⟦?I⟧ HC—78\n(11)\nउच्च न्यायालय, छत्तीसगढ़, बिलासपुर\nमामला क्रमांक MCC No- 223/13 सन् 20\nआदेश पत्रक (पूर्वानुबद्ध)\nआदेश का दिनांक तथा आदेश क्रमांक | हस्ताक्षर सहित आदेश | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अंतिम आदेश\nयुगल पीठ\nमाननीय मुख्य न्यायाधीश श्री यतीन्द्र सिंह\nमाननीय न्यायमूर्ति श्री प्रीतिंकर दिवाकर\n०३.०४.२०१३\nआवेदक/याचिकाकर्ता पक्ष की ओर से श्रीमती सुनीता\nजैन, अधिवक्ता उपस्थित।\nउत्तरवादी पक्ष/शासन की ओर से श्री एन.नाहा ⟦?राय⟧\nपेनल अधिवक्ता उपस्थित।\nआवेदक/याचिकाकर्ता पक्ष की मूल रिट याचिका क्र०-\n३८१२/२०११ आदेश दिनांक ०३ मार्च २०१३ को, अदम पैरवी में\nखारिज कर दी गई थी। यह विविध प्रकरण, उक्त रिट याचिका\nमें पारित आदेश को वापस लिये जाने हेतु प्रस्तुत की गई है।\nआवेदक/याचिकाकर्ता पक्ष के द्वारा, उक्त याचिका के\nपुनर्स्थापन हेतु, अपने आवेदन पत्र में जो कारण दर्शाये गये हैं,\nवे पर्याप्त हैं, इसलिये, आवेदक/याचिकाकर्ता का आवेदन स्वीकार\nकिया जाता है तथा आदेश दिनांक ०५ मार्च २०१३ वापस लिया\nजाता है।\nरिट याचिका (सिविल) संख्या ३८१२/२०११ अपने मूल\nनम्बर पर पुनर्स्थापित किया जाता है।\nSd/-\nChief Justice\nSd/-\nPritinker Diwaker\nJudge\nमधुलिका"
+    }
+  ],
+  "translation": "[margin: [unclear]/13]\n[seal: S] X[? I] HC—78\n(11)\nHigh Court, Chhattisgarh, Bilaspur\nCase No. MCC No- 223/13 Year 20\nOrder Sheet (Continued)\nDate of Order and Order No. | Order with Signature | Final Orders of the Deputy Registrar in Office Matters\nDivision Bench\nHon'ble Chief Justice Shri Yatindra Singh\nHon'ble Justice Shri Pritinker Diwaker\n03.04.2013\nSmt. Sunita Jain, Advocate, present on behalf of the applicant/petitioner.\nShri N. Naha [? Roy], Panel Advocate, present on behalf of the respondent/State.\nThe original Writ Petition No. 3812/2011 of the applicant/petitioner was dismissed for want of prosecution by order dated 03 March 2013. This miscellaneous case has been filed for recall of the order passed in the said writ petition.\nThe reasons shown by the applicant/petitioner in their application for restoration of the said petition are sufficient. Therefore, the application of the applicant/petitioner is allowed and the order dated 05 March 2013 is recalled.\nWrit Petition (Civil) No. 3812/2011 is restored to its original number.\nSd/-\nChief Justice\nSd/-\nPritinker Diwaker\nJudge\nMadhulika",
+  "critical": [
+    {
+      "kind": "name",
+      "value": "High Court, Chhattisgarh, Bilaspur"
+    },
+    {
+      "kind": "case_no",
+      "value": "MCC No- 223/13"
+    },
+    {
+      "kind": "name",
+      "value": "Yatindra Singh"
+    },
+    {
+      "kind": "name",
+      "value": "Pritinker Diwaker"
+    },
+    {
+      "kind": "date",
+      "value": "03.04.2013"
+    },
+    {
+      "kind": "name",
+      "value": "Sunita Jain"
+    },
+    {
+      "kind": "name",
+      "value": "N. Naha"
+    },
+    {
+      "kind": "case_no",
+      "value": "Writ Petition No. 3812/2011"
+    },
+    {
+      "kind": "case_no",
+      "value": "Writ Petition (Civil) No. 3812/2011"
+    },
+    {
+      "kind": "outcome",
+      "value": "dismissed for want of prosecution"
+    },
+    {
+      "kind": "date",
+      "value": "03 March 2013"
+    },
+    {
+      "kind": "date",
+      "value": "05 March 2013"
+    },
+    {
+      "kind": "outcome",
+      "value": "the application of the applicant/petitioner is allowed and the order dated 05 March 2013 is recalled"
+    },
+    {
+      "kind": "outcome",
+      "value": "Writ Petition (Civil) No. 3812/2011 is restored to its original number"
+    },
+    {
+      "kind": "name",
+      "value": "Madhulika"
+    },
+    {
+      "kind": "other",
+      "value": "HC—78"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.674Z"
+}

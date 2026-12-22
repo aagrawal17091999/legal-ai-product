@@ -1,0 +1,37 @@
+{
+  "id": "icdar-hindi-46988",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "आईफोन ६ और ६ प्लस पिछले आईफोन मॉडल पर सुधार किया जा रहा है के रूप उनके बेहतर डिजाइन, कैमरा, और बैटरी जीवन के बारे के साथ सकारात्मक समीक्षा प्राप्त किया । आईफोन ६ और आईफोन ६ प्लस एक एक के लिए, ४ ।"
+    }
+  ],
+  "translation": "ID-93611\n\niPhone 6 and 6 Plus is being improved upon the previous iPhone model as their better design, camera, and battery life received positive reviews with regard to. iPhone 6 and iPhone 6 Plus for one each, 4.",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "ID-93611"
+    },
+    {
+      "kind": "name",
+      "value": "iPhone 6"
+    },
+    {
+      "kind": "name",
+      "value": "iPhone 6 Plus"
+    },
+    {
+      "kind": "number",
+      "value": "4"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:47.157Z"
+}

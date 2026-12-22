@@ -1,0 +1,125 @@
+{
+  "id": "hc-typed-scan-CGHC010021241996_1_1996-08-12-p1",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "[margin: (2)]\n⟦?Lime cont⟧ 1600/96\n(2)\n\nमाननीय हाईकोर्ट ऑफ म0प्र0 जबलपुर [stamp: Single Bench (Criminal)]\n\nक्रिमनल अपील क्रमांक 49 /96\nखीकराम पिता उदयराम नाई\nउम्र लगभग 55 साल, साकिन- ग्राम ⟦?घुघवन⟧\nपुलिस थाना ⟦?बसना⟧ तह0 जिला रायपुर------ अभियुक्त/अपीलांट\n[न्यायिक अभिरक्षा में\n13/3/93 से ]\n\nविरुद्ध\n\nसरकार जरिये पुलिस ---- रिस्पाडेंट\n⟦?दण्ड⟧ 5 साल 304 ⟦?भा0द0वि0⟧ 2000 ⟦?अर्थ⟧\n\n[margin: 583\n9.1.96\nFiled on 9.1.96\nby Shri ⟦?O.P. Singh⟧ Advocate\n⟦?⟧\nR. to D.R.\nDt. 9.1.96]\n\nअभियुक्त /अपीलांट माननीय श्री खगेन्द्र सिंह अपर सत्र न्यायाधीश\nमहासमुन्द द्वारा सत्र वाद क्र0 231/1993 निर्णय दि. 30.12.95\nसे दुखित होकर माननीय हाईकोर्ट में अपील प्रस्तुत करता है। ⟦?अन्त0⟧\n⟦?धा0⟧ 374 ⟦?जा0फौ0⟧ ⟦?⟧"
+    }
+  ],
+  "translation": "[margin: (2)]\n[? Lime cont] 1600/96\n(2)\n\nHon'ble High Court of M.P., Jabalpur [stamp: Single Bench (Criminal)]\n\nCriminal Appeal No. 49 /96\nKhikaram, son of Udayram, Nai\nAge about 55 years, resident of - Village [? Ghughwan]\nPolice Station [? Basna], Teh. District Raipur------ Accused/Appellant\n[In judicial custody\nsince 13/3/93]\n\nVersus\n\nState through Police ---- Respondent\n[? Sentence] 5 years, 304 [? I.P.C.], 2000 [? fine]\n\n[margin: 583\n9.1.96\nFiled on 9.1.96\nby Shri [? O.P. Singh] Advocate\n[unclear]\nR. to D.R.\nDt. 9.1.96]\n\nThe Accused/Appellant, being aggrieved by the judgment dated 30.12.95 passed by Hon'ble Shri Khagendra Singh, Additional Sessions Judge,\nMahasamund, in Sessions Case No. 231/1993,\npresents this appeal before the Hon'ble High Court. [? under]\n[? Section] 374 [? Cr.P.C.] [unclear]",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "1600/96"
+    },
+    {
+      "kind": "name",
+      "value": "Hon'ble High Court of M.P., Jabalpur"
+    },
+    {
+      "kind": "other",
+      "value": "Single Bench (Criminal)"
+    },
+    {
+      "kind": "case_no",
+      "value": "Criminal Appeal No. 49 /96"
+    },
+    {
+      "kind": "name",
+      "value": "Khikaram"
+    },
+    {
+      "kind": "name",
+      "value": "Udayram"
+    },
+    {
+      "kind": "other",
+      "value": "Nai"
+    },
+    {
+      "kind": "number",
+      "value": "55 years"
+    },
+    {
+      "kind": "name",
+      "value": "Ghughwan"
+    },
+    {
+      "kind": "name",
+      "value": "Basna"
+    },
+    {
+      "kind": "name",
+      "value": "Raipur"
+    },
+    {
+      "kind": "date",
+      "value": "13/3/93"
+    },
+    {
+      "kind": "other",
+      "value": "In judicial custody since 13/3/93"
+    },
+    {
+      "kind": "name",
+      "value": "State through Police"
+    },
+    {
+      "kind": "outcome",
+      "value": "5 years"
+    },
+    {
+      "kind": "section",
+      "value": "304 I.P.C."
+    },
+    {
+      "kind": "amount",
+      "value": "2000"
+    },
+    {
+      "kind": "number",
+      "value": "583"
+    },
+    {
+      "kind": "date",
+      "value": "9.1.96"
+    },
+    {
+      "kind": "name",
+      "value": "O.P. Singh"
+    },
+    {
+      "kind": "date",
+      "value": "30.12.95"
+    },
+    {
+      "kind": "name",
+      "value": "Khagendra Singh"
+    },
+    {
+      "kind": "other",
+      "value": "Additional Sessions Judge"
+    },
+    {
+      "kind": "name",
+      "value": "Mahasamund"
+    },
+    {
+      "kind": "case_no",
+      "value": "Sessions Case No. 231/1993"
+    },
+    {
+      "kind": "section",
+      "value": "Section 374 Cr.P.C."
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.673Z"
+}

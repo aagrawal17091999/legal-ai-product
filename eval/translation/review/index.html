@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Translation gold review</title>
+<style>
+  :root { --b:#d9d6cf; --muted:#6b675f; --bg:#faf9f6; --hl:#ffe9a8; --ok:#1f7a4d; --draft:#9a6700; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari", sans-serif; color:#1d1b17; background:var(--bg); }
+  #app { display:grid; grid-template-columns: 300px 1fr; height:100vh; }
+  #list { border-right:1px solid var(--b); overflow:auto; background:#fff; }
+  #list h1 { font-size:15px; margin:12px; }
+  #list .filters { margin:0 12px 8px; display:flex; gap:6px; flex-wrap:wrap; }
+  #list button.item { display:block; width:100%; text-align:left; border:0; border-top:1px solid #eee; background:none; padding:8px 12px; cursor:pointer; }
+  #list button.item.active { background:#f1efe9; }
+  .id { font-family: ui-monospace, monospace; font-size:12px; word-break:break-all; }
+  .meta { color:var(--muted); font-size:12px; }
+  .chip { display:inline-block; font-size:11px; padding:0 6px; border-radius:8px; border:1px solid var(--b); margin-right:4px; }
+  .chip.verified, .chip.official { color:var(--ok); border-color:var(--ok); }
+  .chip.draft { color:var(--draft); border-color:var(--draft); }
+  #main { display:grid; grid-template-columns: 1fr 1fr; overflow:hidden; }
+  #viewer { overflow:auto; border-right:1px solid var(--b); background:#ecebe6; position:relative; }
+  #viewer .bar { position:sticky; top:0; background:#ecebe6ee; padding:8px; display:flex; gap:8px; align-items:center; z-index:1; }
+  #viewer img { display:block; margin:0 auto; background:#fff; }
+  #editor { overflow:auto; padding:12px 16px 80px; }
+  .tabs { display:flex; gap:4px; margin-bottom:10px; }
+  .tabs button { border:1px solid var(--b); background:#fff; padding:5px 10px; border-radius:6px; cursor:pointer; }
+  .tabs button.on { background:#1d1b17; color:#fff; border-color:#1d1b17; }
+  textarea { width:100%; min-height:360px; font:15px/1.6 "Noto Sans Devanagari","Noto Sans",system-ui,sans-serif; padding:8px; border:1px solid var(--b); border-radius:6px; }
+  .diff { white-space:pre-wrap; border:1px dashed var(--b); padding:8px; border-radius:6px; background:#fff; font-size:14px; }
+  .diff mark { background:var(--hl); }
+  details { margin:8px 0; }
+  table.facts { width:100%; border-collapse:collapse; }
+  table.facts td { border-bottom:1px solid #eee; padding:3px; }
+  table.facts input { width:100%; border:1px solid transparent; padding:3px; font:inherit; }
+  table.facts input:focus { border-color:var(--b); }
+  .actions { position:fixed; bottom:0; right:0; width:calc((100vw - 300px)/2); background:#fffdf7; border-top:1px solid var(--b); padding:8px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .actions button { padding:6px 10px; border-radius:6px; border:1px solid var(--b); background:#fff; cursor:pointer; }
+  .actions button.primary { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .hint { color:var(--muted); font-size:12px; margin:6px 0 10px; }
+  #saved { color:var(--ok); font-size:12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="list"><h1>Gold review</h1><div class="filters" id="filters"></div><div id="items"></div></nav>
+  <div id="main">
+    <section id="viewer"><div class="bar"><span id="pageLabel"></span><button id="prev">◀</button><button id="next">▶</button>
+      <label>zoom <input id="zoom" type="range" min="40" max="200" value="100"></label></div><img id="img" alt="page"></section>
+    <section id="editor"><p class="hint">Pick an item on the left.</p></section>
+  </div>
+</div>
+<div class="actions" id="actions" hidden>
+  <input id="reviewer" placeholder="your name" size="12">
+  <button id="save">Save</button>
+  <button id="verifyT" class="primary">Save + transcript verified</button>
+  <button id="verifyX" class="primary">Save + translation verified</button>
+  <span id="saved"></span>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let items = [], cur = null, page = 1, tab = "transcript", filter = "all";
+
+function chip(label, st) { return st ? `<span class="chip ${st}">${label}: ${st}</span>` : ""; }
+
+async function loadList() {
+  items = await (await fetch("/api/items")).json();
+  const cats = ["all", "needs review", ...new Set(items.map((i) => i.category))];
+  $("#filters").innerHTML = cats.map((c) => `<button class="chip" data-f="${c}">${c}</button>`).join("");
+  $("#filters").onclick = (e) => { if (e.target.dataset.f) { filter = e.target.dataset.f; renderList(); } };
+  renderList();
+}
+function renderList() {
+  const shown = items.filter((i) => filter === "all" ? true : filter === "needs review"
+    ? (i.status && (i.status.transcript === "draft" || i.status.translation === "draft")) : i.category === filter);
+  $("#items").innerHTML = shown.map((i) => `<button class="item ${cur?.item.id === i.id ? "active" : ""}" data-id="${i.id}">
+    <div class="id">${i.id}</div><div class="meta">${i.category} · ${i.source_language} → ${i.target_language} · ${i.pages}p</div>
+    <div>${chip("T", i.status?.transcript)}${chip("X", i.status?.translation)}</div></button>`).join("");
+  $("#items").onclick = (e) => { const b = e.target.closest("button.item"); if (b) open(b.dataset.id); };
+}
+
+async function open(id) {
+  cur = await (await fetch(`/api/item/${id}`)).json();
+  cur.gold = cur.gold || { transcript: null, translation: "", critical: [], status: {} };
+  page = 1; renderList(); showPage(); renderEditor(); $("#actions").hidden = false; $("#saved").textContent = "";
+}
+
+function showPage() {
+  const n = cur.item.pages;
+  $("#pageLabel").textContent = `page ${page} / ${n}`;
+  $("#img").src = `/img/${cur.item.id}/p${page}.png`;
+  $("#img").style.width = $("#zoom").value + "%";
+  if (tab === "transcript") renderEditor();
+}
+$("#prev").onclick = () => { if (page > 1) { collect(); page--; showPage(); } };
+$("#next").onclick = () => { if (page < cur.item.pages) { collect(); page++; showPage(); } };
+$("#zoom").oninput = () => { $("#img").style.width = $("#zoom").value + "%"; };
+
+const stripHtml = (s) => (s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ");
+
+// Word-level LCS: mark words in A that are not matched in B.
+function diffMarks(a, b) {
+  const A = a.split(/(\s+)/), B = b.split(/\s+/).filter(Boolean);
+  const words = A.filter((w, i) => i % 2 === 0);
+  const n = words.length, m = B.length;
+  if (n * m > 4e6) return escapeHtml(a);
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = words[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const keep = new Array(n).fill(false);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (words[i] === B[j]) { keep[i] = true; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+  }
+  let wi = 0;
+  return A.map((tok, k) => {
+    if (k % 2 === 1) return escapeHtml(tok);
+    const html = escapeHtml(tok); return keep[wi++] || !tok ? html : `<mark>${html}</mark>`;
+  }).join("");
+}
+function escapeHtml(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+function renderEditor() {
+  const g = cur.gold, it = cur.item;
+  const tabs = `<div class="tabs">${["transcript", "translation", "facts"].map((t) =>
+    `<button class="${tab === t ? "on" : ""}" data-t="${t}">${t}</button>`).join("")}</div>`;
+  let body = "";
+  if (tab === "transcript") {
+    if (!g.transcript) body = `<p class="hint">No transcript for this item (not needed for scoring).</p>`;
+    else {
+      const p = g.transcript.find((x) => x.page === page) || { page, text: "" };
+      const alt = cur.alt?.pages?.find((x) => x.page === page)?.text;
+      body = `<p class="hint">Correct the ${it.source_language} text of page ${page} to match the image exactly. Keep ⟦?…⟧ only where the page itself is unreadable. Status: ${g.status.transcript || "none"}.</p>
+        <textarea id="tx">${escapeHtml(p.text)}</textarea>` +
+        (alt ? `<details open><summary>Words a second reader (Sarvam) read differently are highlighted</summary>
+          <div class="diff">${diffMarks(p.text, stripHtml(alt))}</div>
+          <details><summary>Sarvam's reading</summary><div class="diff">${escapeHtml(stripHtml(alt))}</div></details></details>` : "");
+    }
+  } else if (tab === "translation") {
+    body = g.status.translation === "official"
+      ? `<p class="hint">Official reference (the court's own version). Nothing to check.</p><div class="diff">${escapeHtml(g.translation || "")}</div>`
+      : `<p class="hint">Correct the ${it.target_language} translation of the whole item. Meaning and facts matter, not style. Status: ${g.status.translation || "none"}.</p>
+         <textarea id="xl" style="min-height:70vh">${escapeHtml(g.translation || "")}</textarea>`;
+  } else {
+    body = `<p class="hint">Facts a translation must get exactly right. Values are written as they appear in the reference translation. Fix wrong ones, delete junk, add missing.</p>
+      <table class="facts"><tbody id="facts">${(g.critical || []).map((f, i) => factRow(f, i)).join("")}</tbody></table>
+      <button id="addFact">+ add fact</button>`;
+  }
+  $("#editor").innerHTML = `<div class="id">${it.id}</div><div class="meta">${it.category} · ${it.source_language} → ${it.target_language}</div>${tabs}${body}`;
+  $("#editor .tabs").onclick = (e) => { if (e.target.dataset.t) { collect(); tab = e.target.dataset.t; renderEditor(); } };
+  const add = $("#addFact"); if (add) add.onclick = () => { collect(); g.critical.push({ kind: "name", value: "" }); renderEditor(); };
+  $("#editor").querySelectorAll("button.del").forEach((b) => b.onclick = () => { collect(); g.critical.splice(Number(b.dataset.i), 1); renderEditor(); });
+}
+function factRow(f, i) {
+  return `<tr><td style="width:110px"><input data-k="kind" data-i="${i}" value="${escapeHtml(f.kind || "")}"></td>
+    <td><input data-k="value" data-i="${i}" value="${escapeHtml(f.value || "")}"></td>
+    <td style="width:30px"><button class="del" data-i="${i}">✕</button></td></tr>`;
+}
+
+function collect() {
+  if (!cur) return;
+  const g = cur.gold;
+  const tx = $("#tx");
+  if (tx && g.transcript) {
+    const p = g.transcript.find((x) => x.page === page);
+    if (p) p.text = tx.value; else g.transcript.push({ page, text: tx.value });
+  }
+  const xl = $("#xl"); if (xl) g.translation = xl.value;
+  document.querySelectorAll("#facts input").forEach((inp) => { g.critical[Number(inp.dataset.i)][inp.dataset.k] = inp.value; });
+}
+
+async function save(statusPatch) {
+  collect();
+  const g = cur.gold;
+  g.critical = (g.critical || []).filter((f) => f.value.trim());
+  localStorage.reviewer = $("#reviewer").value;
+  const r = await (await fetch(`/api/item/${cur.item.id}`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ transcript: g.transcript, translation: g.status.translation === "official" ? undefined : g.translation,
+      critical: g.critical, status: statusPatch, reviewer: $("#reviewer").value }) })).json();
+  g.status = r.status;
+  $("#saved").textContent = "saved " + new Date().toLocaleTimeString();
+  const li = items.find((i) => i.id === cur.item.id); if (li) li.status = r.status;
+  renderList(); renderEditor();
+}
+$("#reviewer").value = localStorage.reviewer || "";
+$("#save").onclick = () => save({});
+$("#verifyT").onclick = () => { if (!$("#reviewer").value) return alertName(); save({ transcript: "verified" }); };
+$("#verifyX").onclick = () => { if (!$("#reviewer").value) return alertName(); save({ translation: "verified" }); };
+function alertName() { $("#saved").textContent = "enter your name first"; }
+loadList();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "id": "icdar-hindi-17692",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "इसके अलावा २०१६ से २०१८ तक वह विदेश रह चुके । इसके अलावा लिटिल रेड: ए लेस्बियन फेयरीटेल को लेस्बियन फिल्म ऑफ द ईयर और सर्वश्रेष्ठ के लिए दो एक्सबीआईजेड पुरस्कार मिले । इसके अलावा डेविस के चेहरे के साथ एक कपास टी-शर्ट को प्रादा के चित्रित किया गया था ।"
+    }
+  ],
+  "translation": "90588\n\nIn addition, from 2026 to 2028 he had lived abroad. In addition, Little Red: A Lesbian Fairytale received two XBIZ awards, for Lesbian Film of the Year and for Best. In addition, a cotton T-shirt with Davis's face was depicted of Prada.",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "90588"
+    },
+    {
+      "kind": "date",
+      "value": "2026"
+    },
+    {
+      "kind": "date",
+      "value": "2028"
+    },
+    {
+      "kind": "name",
+      "value": "Little Red: A Lesbian Fairytale"
+    },
+    {
+      "kind": "number",
+      "value": "two"
+    },
+    {
+      "kind": "name",
+      "value": "XBIZ"
+    },
+    {
+      "kind": "other",
+      "value": "Lesbian Film of the Year"
+    },
+    {
+      "kind": "other",
+      "value": "Best"
+    },
+    {
+      "kind": "name",
+      "value": "Davis"
+    },
+    {
+      "kind": "name",
+      "value": "Prada"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:05.436Z"
+}

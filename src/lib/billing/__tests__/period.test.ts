@@ -135,6 +135,11 @@ test("configured models all resolve to a billing rate", async () => {
     process.env.FAITHFULNESS_MODEL?.trim() || "claude-haiku-4-5-20251001",
     process.env.DECOMPOSE_MODEL?.trim() || "claude-haiku-4-5-20251001",
     process.env.REFLECT_MODEL?.trim() || "claude-haiku-4-5-20251001",
+    // Translation: page router, the two routed models, and JSON repair.
+    process.env.TRANSLATE_ROUTER_MODEL?.trim() || "claude-haiku-5-5",
+    process.env.TRANSLATE_EASY_MODEL?.trim() || "claude-sonnet-5-5",
+    process.env.TRANSLATE_HARD_MODEL?.trim() || "claude-opus-5-5",
+    process.env.JSON_REPAIR_MODEL?.trim() || "claude-haiku-5-5",
   ];
   for (const m of configured) {
     assert.ok(rateKeyFor(m), `no billing rate for configured model "${m}"`);

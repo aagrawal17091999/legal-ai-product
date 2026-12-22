@@ -232,6 +232,22 @@ export async function getJobBatches(jobId: string): Promise<BatchRow[]> {
   return rows;
 }
 
+/**
+ * The `names` lists finished batches of a job reported, in reading order — the
+ * raw material for the glossary that keeps a name spelled one way across
+ * batches (see translate/translate.ts collectGlossary). Batches run in
+ * parallel, so this holds whatever has finished by the time a batch starts.
+ */
+export async function getDoneBatchNames(jobId: string): Promise<ParsedBatch[]> {
+  const { rows } = await pool.query<{ names: unknown }>(
+    `SELECT result_json->'names' AS names FROM job_batches
+      WHERE job_id = $1 AND status = 'done' AND result_json ? 'names'
+      ORDER BY batch_index`,
+    [jobId]
+  );
+  return rows.map((r) => ({ names: r.names }));
+}
+
 export interface JobBatchState {
   total: number;
   outstanding: number; // pending or processing

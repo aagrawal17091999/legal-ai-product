@@ -35,8 +35,11 @@ import {
 } from "../sarvam/languages";
 
 /**
- * How much work Claude still has to do for this unit, which depends on how far
- * Sarvam got. Getting the framing right matters: telling a model to "read faded
+ * How much work Claude still has to do for a unit. Production now always uses
+ * "vision" (see run.ts); "text" and "pretranslated" belong to the retired Sarvam
+ * pipeline and stay only so the eval can replay it as a baseline.
+ *
+ * Originally: this depended on how far Sarvam got. Getting the framing right matters: telling a model to "read faded
  * ink" when it was handed plain text invites hallucinated corrections, and
  * telling it to "translate" text that is already translated invites a damaging
  * second pass over legal wording.
@@ -49,7 +52,53 @@ export type TranslateMode =
   /** Sarvam read AND translated: Claude only structures the translated prose. */
   | "pretranslated";
 
-function buildPrompt(targetLanguage: string, mode: TranslateMode): string {
+/** One name or term as written in the source and as the model spelled it. */
+export interface GlossaryEntry {
+  source: string;
+  english: string;
+}
+
+/** Most entries carried into one prompt. A long bundle can name hundreds of
+ *  people; the earliest are the parties, which matter most. */
+const GLOSSARY_MAX = 80;
+
+/**
+ * Collect the names earlier batches reported, first spelling wins, deduped on
+ * the source form. Tolerates any junk the model put in `names`.
+ */
+export function collectGlossary(parsed: ParsedBatch[]): GlossaryEntry[] {
+  const seen = new Map<string, GlossaryEntry>();
+  for (const p of parsed) {
+    if (!p || !Array.isArray(p.names)) continue;
+    for (const raw of p.names) {
+      const r = (raw ?? {}) as Record<string, unknown>;
+      const source = typeof r.source === "string" ? r.source.trim() : "";
+      const english = typeof r.english === "string" ? r.english.trim() : "";
+      if (!source || !english || source.length > 80 || english.length > 80) continue;
+      const key = source.toLowerCase();
+      if (!seen.has(key)) seen.set(key, { source, english });
+      if (seen.size >= GLOSSARY_MAX) return [...seen.values()];
+    }
+  }
+  return [...seen.values()];
+}
+
+function glossarySection(glossary: GlossaryEntry[]): string {
+  if (glossary.length === 0) return "";
+  const lines = glossary.map((g) => `- ${g.source} → ${g.english}`).join("\n");
+  return `
+
+Earlier pages of this same document were translated separately. These are the names and terms they spelled (as written in the source → English used):
+${lines}
+When the SAME name or term appears on these pages, spell it the same way so the document reads consistently. This list only settles spelling. Never use it to decide what a page says: read every name, number, date and place from the page itself, and if the page shows a different name, write what the page shows.`;
+}
+
+function buildPrompt(
+  targetLanguage: string,
+  mode: TranslateMode,
+  glossary: GlossaryEntry[] = []
+): string {
+  const wantNames = mode !== "pretranslated";
   const role =
     mode === "pretranslated"
       ? `You are a meticulous document-structure parser for Indian legal documents.`
@@ -77,7 +126,7 @@ function buildPrompt(targetLanguage: string, mode: TranslateMode): string {
 ${intro}
 
 Output ONLY a JSON object (no prose, no code fences) of this exact shape:
-{"detected_language": "<source language name>", "blocks": [ <block>, ... ]}
+{"detected_language": "<source language name>", "blocks": [ <block>, ... ]${wantNames ? `, "names": [{"source": "<as written in the source>", "english": "<your spelling>"}, ...]` : ""}}
 
 Each <block> is exactly one of:
 - {"type":"heading","level":1|2|3,"runs":[<run>]}              // court name (level 1), section titles like "Order", "Present:" (level 2/3)
@@ -105,7 +154,11 @@ Rules:
     mode === "pretranslated"
       ? `\n- "detected_language" is not something you can tell from this text; output "Unknown" for it.`
       : ""
-  }`;
+  }${
+    wantNames
+      ? `\n- "names" lists each person, place, police station, court and organisation name you transliterated, once each, so later pages of the same document can spell them the same way. Use [] when there are none.`
+      : ""
+  }${glossarySection(glossary)}`;
 }
 
 /**
@@ -203,13 +256,20 @@ export function batchLooksUntranslated(
   return true;
 }
 
-/** Per-batch config for the durable-queue worker. No structured-output schema —
- *  the detailed prompt + robust parsing suffice (see vision/structured.ts).
+/** Per-batch config. No structured-output schema — the detailed prompt + robust
+ *  parsing suffice (see vision/structured.ts).
  *
- *  @param mode how much Sarvam already did for this unit. */
+ *  The cron worker no longer uses `model`: it routes each page to a model (see
+ *  router.ts and run.ts). `model` is kept for the eval harness, which replays
+ *  the old Sarvam pipeline as a baseline.
+ *
+ *  @param mode what the model is given: page images, OCR text, or text that is
+ *    already translated.
+ *  @param glossary spellings from earlier batches of the same job. */
 export function translateBatchConfig(
   targetLanguage: string,
-  mode: TranslateMode = "vision"
+  mode: TranslateMode = "vision",
+  glossary: GlossaryEntry[] = []
 ): {
   prompt: string;
   model: string | undefined;
@@ -217,7 +277,7 @@ export function translateBatchConfig(
   feature: string;
 } {
   return {
-    prompt: buildPrompt(targetLanguage, mode),
+    prompt: buildPrompt(targetLanguage, mode, glossary),
     // undefined = the strong default (Sonnet) resolved in vision/structured.ts.
     model: mode === "vision" ? undefined : TRANSLATE_TEXT_MODEL,
     schema: null,

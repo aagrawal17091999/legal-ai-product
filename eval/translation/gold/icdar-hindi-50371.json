@@ -1,0 +1,41 @@
+{
+  "id": "icdar-hindi-50371",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "इन दो के का शासनकाल प्रगति के लिये प्रसिद्ध है । इन दो के कारण चार निष्क्रिय तत्व सम्मिलित और अलग होते । इन दो अथवा के आक्रमण हुए और इसकी पराकाष्ठा अलफ्रेड महन् के शासन हुई जिसने ई. एथेनडन के युद्ध क्षेत्र इनको परास्त किया ।"
+    }
+  ],
+  "translation": "113153\n\nThe reign of these two [unclear: \"के का\"]\nis famous for progress.\nBecause of these two, four\ninert elements combine\nand separate. These two\nor [unclear] invasions [? आक्रमपा] took place,\nand its culmination\nin the reign of Alfred [? the Great]\noccurred, who, E. [? A.D.], at Ethandun's\nbattlefield defeated them.",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "113153"
+    },
+    {
+      "kind": "number",
+      "value": "four"
+    },
+    {
+      "kind": "name",
+      "value": "Alfred"
+    },
+    {
+      "kind": "name",
+      "value": "Ethandun"
+    },
+    {
+      "kind": "outcome",
+      "value": "defeated them"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:53.075Z"
+}

@@ -1,0 +1,97 @@
+{
+  "id": "hc-typed-scan-CGHC010035741999_1_2007-01-24-p1",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "[margin: 2]\n\n\"allotted by the High Court Legal Services Committee\"\n\nDivision Bench (Criminal)\n\nसमक्ष: माननीय उच्च न्यायालय जबलपुर (म०प्र०)\n\nआपराधिक प्रकरण अपील क्र० :——1008——/९९\n\nआत्माराम पिता धरम सिंह गोंड़ उम्र २५ वर्ष,\nनिवासी-माटकसा, थाना मोहला,\nजिला राजनांदगांव (म०प्र०) ——————————अपीलार्थी/अभियुक्त\n(जेल में)\n\nविरुद्ध\n\nमध्यप्रदेश शासन ——————————————उत्तरदाता\n\n[margin: 859]\n[margin: ⟦?8/4/99⟧]\n[stamp: ⟦?D. Gupta⟧ Advocate]\n[signature]\n[margin: ⟦?Ph. A.R.⟧]\n[margin: ⟦?V.D.⟧ [signature]]\n\nसजा:- धारा ३०२ भा०दं०सं०\nके तहत आजीवन कारावास।\n\nदण्डादेश\nसजा अन्तर्गत धारा ३०२ भा०दं०सं०\nके तहत आजीवन कारावास की सजा\nसे दंडित निरोध की अवधि सजा\nवारन्ट पर अंकित की जावे ।\n\nदाण्डिक अपील अन्तर्गत धारा ३७४(२) दं०प्र०सं० १९७३"
+    }
+  ],
+  "translation": "[barcode: CF0000062832]\n\n[margin: 2]\n\n\"allotted by the High Court Legal Services Committee\"\n\nDivision Bench (Criminal)\n\nBefore: Hon'ble High Court Jabalpur (M.P.)\n\nCriminal Case Appeal No.: ——1008——/99\n\nAtmaram, son of Dharam Singh Gond, age 25 years,\nresident of Matkasa, Police Station Mohla,\nDistrict Rajnandgaon (M.P.) ——————————Appellant/Accused\n(In Jail)\n\nVersus\n\nState of Madhya Pradesh ——————————————Respondent\n\n[margin: 859]\n[margin: [? 8/4/99]]\n[stamp: [? D. Gupta] Advocate]\n[signature]\n[margin: [? Ph. A.R.]]\n[margin: [? V.D.] [signature]]\n\nSentence:- Imprisonment for life\nunder Section 302 I.P.C.\n\nSentence Order\nSentence under Section 302 I.P.C.:\nsentenced to imprisonment for life\nunder Section 302 I.P.C.; the period of detention\nbe recorded on the sentence warrant.\n\nCriminal Appeal under Section 374(2) Cr.P.C. 1973",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "CF0000062832"
+    },
+    {
+      "kind": "name",
+      "value": "High Court Legal Services Committee"
+    },
+    {
+      "kind": "name",
+      "value": "High Court Jabalpur (M.P.)"
+    },
+    {
+      "kind": "case_no",
+      "value": "1008/99"
+    },
+    {
+      "kind": "name",
+      "value": "Atmaram"
+    },
+    {
+      "kind": "name",
+      "value": "Dharam Singh Gond"
+    },
+    {
+      "kind": "number",
+      "value": "25 years"
+    },
+    {
+      "kind": "name",
+      "value": "Matkasa"
+    },
+    {
+      "kind": "name",
+      "value": "Police Station Mohla"
+    },
+    {
+      "kind": "name",
+      "value": "District Rajnandgaon (M.P.)"
+    },
+    {
+      "kind": "other",
+      "value": "In Jail"
+    },
+    {
+      "kind": "name",
+      "value": "State of Madhya Pradesh"
+    },
+    {
+      "kind": "number",
+      "value": "859"
+    },
+    {
+      "kind": "date",
+      "value": "8/4/99"
+    },
+    {
+      "kind": "name",
+      "value": "D. Gupta"
+    },
+    {
+      "kind": "section",
+      "value": "Section 302 I.P.C."
+    },
+    {
+      "kind": "outcome",
+      "value": "Imprisonment for life"
+    },
+    {
+      "kind": "other",
+      "value": "the period of detention be recorded on the sentence warrant"
+    },
+    {
+      "kind": "section",
+      "value": "Section 374(2) Cr.P.C. 1973"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.674Z"
+}

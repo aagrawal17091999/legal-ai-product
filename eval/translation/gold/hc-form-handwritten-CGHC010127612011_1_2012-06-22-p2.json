@@ -1,0 +1,73 @@
+{
+  "id": "hc-form-handwritten-CGHC010127612011_1_2012-06-22-p2",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "Cr.A. No. 321/2011\n[seal: S]\n[signature] 23/6/12\nआदेश पत्रक ( पुर्वानुबद्ध )\n\n| आदेश का दिनांक आदेश क्रमांक सहित | आदेश हस्ताक्षर सहित | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अन्तिम आदेश |\n|---|---|---|\n| | 22.06.12<br>Shri Vipin Tiwari,<br>Counsel for the appellant.<br>Shri ⟦?Chandresh⟧<br>⟦?Shrivastava⟧, P.L. for the<br>State.<br>Counsel for the<br>appellant submits that<br>he may be permitted to<br>withdraw this appeal as<br>according to him, the appellant<br>has already preferred<br>Cr.A. No. 232/11.<br>Permission granted.<br>Accordingly, the<br>appeal is dismissed as<br>withdrawn.<br>[stamp: Sd/- Pritinker Diwaker Judge] | |\n\nशासकीय क्षेत्रीय मुद्रणालय, ⟦?राजनांदगांव⟧ ⟦?⟧ ⟦?S⟧/139—2/2010—50,000.\n\n[signature] 6.9.12"
+    }
+  ],
+  "translation": "आप. अपील क्र. 321/2011\n[मुहर: S]\n[हस्ताक्षर] 23/6/12\nआदेश पत्रक ( पुर्वानुबद्ध )\n\n| आदेश का दिनांक आदेश क्रमांक सहित | आदेश हस्ताक्षर सहित | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अन्तिम आदेश |\n|---|---|---|\n| | 22.06.12<br>श्री विपिन तिवारी,<br>अपीलार्थी के अधिवक्ता।<br>श्री [? चंद्रेश]<br>[? श्रीवास्तव], पी.एल. (पैनल लॉयर)<br>राज्य की ओर से।<br>अपीलार्थी के<br>अधिवक्ता निवेदन करते हैं कि<br>उन्हें यह अपील वापस लेने की<br>अनुमति दी जाए क्योंकि<br>उनके अनुसार, अपीलार्थी<br>पहले ही<br>आप. अपील क्र. 232/11 प्रस्तुत कर चुका है।<br>अनुमति प्रदान की गई।<br>तदनुसार,<br>अपील वापस ली गई मानकर<br>खारिज की जाती है।<br>[मुद्रा: ह./-<br>प्रीतिंकर दिवाकर<br>न्यायाधीश] | |\n\nशासकीय क्षेत्रीय मुद्रणालय, [? राजनांदगांव] [unclear] [? S]/139—2/2010—50,000.\n\n[हस्ताक्षर] 6.9.12",
+  "critical": [
+    {
+      "kind": "case_no",
+      "value": "आप. अपील क्र. 321/2011"
+    },
+    {
+      "kind": "case_no",
+      "value": "आप. अपील क्र. 232/11"
+    },
+    {
+      "kind": "date",
+      "value": "23/6/12"
+    },
+    {
+      "kind": "date",
+      "value": "22.06.12"
+    },
+    {
+      "kind": "date",
+      "value": "6.9.12"
+    },
+    {
+      "kind": "name",
+      "value": "श्री विपिन तिवारी"
+    },
+    {
+      "kind": "name",
+      "value": "श्री [? चंद्रेश] [? श्रीवास्तव]"
+    },
+    {
+      "kind": "name",
+      "value": "प्रीतिंकर दिवाकर"
+    },
+    {
+      "kind": "other",
+      "value": "पी.एल. (पैनल लॉयर)"
+    },
+    {
+      "kind": "name",
+      "value": "शासकीय क्षेत्रीय मुद्रणालय, [? राजनांदगांव]"
+    },
+    {
+      "kind": "number",
+      "value": "[? S]/139—2/2010—50,000"
+    },
+    {
+      "kind": "outcome",
+      "value": "अनुमति प्रदान की गई।"
+    },
+    {
+      "kind": "outcome",
+      "value": "अपील वापस ली गई मानकर खारिज की जाती है।"
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.670Z"
+}

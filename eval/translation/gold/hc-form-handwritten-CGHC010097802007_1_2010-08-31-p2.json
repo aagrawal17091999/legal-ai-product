@@ -1,0 +1,69 @@
+{
+  "id": "hc-form-handwritten-CGHC010097802007_1_2010-08-31-p2",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "[stamp: S] [signature] 1/9/10\n[margin: 5)]\nउच्च न्यायालय, छत्तीसगढ़, बिलासपुर\nमामला क्रमांक ⟦?WP(S)⟧ 1665/07\nसन् 200\nआदेश पत्रक (पूर्वानुबद्ध)\nआदेश का दिनांक तथा आदेश क्रमांक | हस्ताक्षर सहित आदेश | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अंतिम आदेश\n31.8.10.\nSmt. ⟦?Hamida Siddiqui⟧,\nCounsel for the petitioner.\nShri ⟦?Vaibhav Goverdhan⟧,\nP.L. for the State.\nShri V.R. ⟦?Tiwari⟧, Counsel\nfor resp. No.4.\nCounsel for the petitioner\nsubmits that the petition\nhas become infructuous.\nAccordingly, the petition\nis dismissed as having become\ninfructuous.\nSd/-\nPritinker Diwaker\nJudge\n[right column:]\n28/08/10\nTh⟦?⟧\nthe\nan⟦?⟧\nfor..\nand\nfor..\nNote\n① ⟦?⟧\n② ⟦?⟧\n⟦?⟧\nGRPRJ — FS/246— 2/2007 — 50,000."
+    }
+  ],
+  "translation": "[मुहर: S] [हस्ताक्षर] 1/9/10\n[हाशिया: 5)]\nउच्च न्यायालय, छत्तीसगढ़, बिलासपुर\nमामला क्रमांक WP(S) 1665/07\nसन् 200\nआदेश पत्रक (पूर्वानुबद्ध)\nआदेश का दिनांक तथा आदेश क्रमांक | हस्ताक्षर सहित आदेश | कार्यालयीन मामलों में डिप्टी रजिस्ट्रार के अंतिम आदेश\n31.8.10.\nश्रीमती [? हमीदा सिद्दीकी],\nयाचिकाकर्ता की ओर से अधिवक्ता।\nश्री [? वैभव गोवर्धन],\nराज्य की ओर से पी.एल. (पैनल लॉयर)।\nश्री वी.आर. [? तिवारी], अधिवक्ता\nउत्तरवादी क्र. 4 की ओर से।\nयाचिकाकर्ता के अधिवक्ता\nनिवेदन करते हैं कि याचिका\nनिष्फल हो गई है।\nतदनुसार, याचिका\nनिष्फल हो जाने के कारण\nखारिज की जाती है।\nह./-\nप्रितिंकर दिवाकर\nन्यायाधीश\n[दायाँ स्तंभ:]\n28/08/10\n[unclear]\n[unclear]\n[unclear]\nके लिए..\nऔर\nके लिए..\nटीप\n① [unclear]\n② [unclear]\n[unclear]\nGRPRJ — FS/246— 2/2007 — 50,000.",
+  "critical": [
+    {
+      "kind": "other",
+      "value": "उच्च न्यायालय, छत्तीसगढ़, बिलासपुर"
+    },
+    {
+      "kind": "case_no",
+      "value": "WP(S) 1665/07"
+    },
+    {
+      "kind": "date",
+      "value": "31.8.10."
+    },
+    {
+      "kind": "date",
+      "value": "1/9/10"
+    },
+    {
+      "kind": "date",
+      "value": "28/08/10"
+    },
+    {
+      "kind": "name",
+      "value": "हमीदा सिद्दीकी"
+    },
+    {
+      "kind": "name",
+      "value": "वैभव गोवर्धन"
+    },
+    {
+      "kind": "name",
+      "value": "वी.आर. [? तिवारी]"
+    },
+    {
+      "kind": "number",
+      "value": "उत्तरवादी क्र. 4"
+    },
+    {
+      "kind": "name",
+      "value": "प्रितिंकर दिवाकर"
+    },
+    {
+      "kind": "outcome",
+      "value": "याचिका निष्फल हो जाने के कारण खारिज की जाती है।"
+    },
+    {
+      "kind": "other",
+      "value": "GRPRJ — FS/246— 2/2007 — 50,000."
+    }
+  ],
+  "status": {
+    "transcript": "draft",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "claude:claude-opus-5-5:high:t2",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:39:32.670Z"
+}

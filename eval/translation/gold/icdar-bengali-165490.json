@@ -1,0 +1,41 @@
+{
+  "id": "icdar-bengali-165490",
+  "transcript": [
+    {
+      "page": 1,
+      "text": "''আর নিঃসন্দেহ তোমার উপরে তো আমার অসন্তষ্টি রইবে মহাবিচারের দিন পর্যন্ত।’’ তোমার সেটা আগে চিন্তা করা উচিত ছিল এছাড়া ক্লান্তি , জ্বর , ক্ষুধামান্দ্য অথবা ডায়রিয়াও হতে পারে । শৌল এবং দায়ূদের দৃষ্টিভঙ্গি কতই না আলাদা ! তার প্রথম পূর্ণদৈর্ঘ্য চলচ্চিত্র সাজায়ে মউত সাদাকালোয় চিত্রায়িত হয়।"
+    }
+  ],
+  "translation": "ID— 84656\n\n\"And undoubtedly my displeasure shall remain upon you\nuntil the Day of\nJudgment.\"\nYou should have thought about that beforehand.\nBesides this, fatigue, fever, loss of appetite\nor diarrhoea may also occur.\nHow very different\nthe outlooks of Saul and David are!\nAfter that, the first full-length feature film\nSajaye Maut was filmed in\nblack and white.",
+  "critical": [
+    {
+      "kind": "number",
+      "value": "84656"
+    },
+    {
+      "kind": "name",
+      "value": "Saul"
+    },
+    {
+      "kind": "name",
+      "value": "David"
+    },
+    {
+      "kind": "name",
+      "value": "Sajaye Maut"
+    },
+    {
+      "kind": "other",
+      "value": "Day of Judgment"
+    }
+  ],
+  "status": {
+    "transcript": "verified",
+    "translation": "draft"
+  },
+  "drafted_with": [
+    "upstream-transcript",
+    "claude-opus-5-5:translate"
+  ],
+  "updated_at": "2026-12-18T13:40:10.226Z"
+}

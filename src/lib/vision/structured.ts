@@ -24,8 +24,9 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFDict, PDFArray, PDFRawStream, PDFStream } from "pdf-lib";
 import mammoth from "mammoth";
+import sharp from "sharp";
 import { getAnthropicClient } from "../claude";
 import { addClaudeUsage } from "../billing/meter";
 import { SARVAM_MAX_PAGES_PER_JOB } from "../sarvam/client";
@@ -46,6 +47,32 @@ const DEFAULT_MODEL =
 // as block JSON — at PAGES_PER_BATCH = 10 the old 16k ceiling could truncate a
 // batch mid-document. Well under Sonnet 4.6's 64k output limit.
 const MAX_TOKENS = 32000;
+// The 5.x models always think before answering, and thinking tokens count
+// against max_tokens. They allow 128k output, so give them room for the
+// thinking plus a full 10-page batch of block JSON.
+const MAX_TOKENS_THINKING = 64000;
+const maxTokensFor = (model: string) =>
+  /^claude-(opus|sonnet|haiku|fable)-5/.test(model) ? MAX_TOKENS_THINKING : MAX_TOKENS;
+
+// Cheap model that fixes a reply which is complete but not valid JSON (an
+// unescaped quote inside Hindi text is the usual cause). Re-running the whole
+// vision call on Opus to fix one stray character costs ~40x more.
+const JSON_REPAIR_MODEL = process.env.JSON_REPAIR_MODEL?.trim() || "claude-haiku-5-5";
+
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
+
+/** Per-call options for {@link runBatch}. */
+export interface BatchCallOptions {
+  /** output_config.effort; omit for models that don't take it (Haiku 4.5). */
+  effort?: Effort;
+  /** Send PDF pages that are a single JPEG (phone photos, colour scans) as
+   *  images instead of PDF pages, for higher resolution. See pageJpeg. */
+  preferPageImages?: boolean;
+  /** Where to send the batch when the model declines it (stop_reason
+   *  "refusal"). Retrying the same model after a refusal is wasted money: Opus
+   *  5.5 refused one Telugu handwritten page on every run in the eval. */
+  fallback?: { model: string; effort?: Effort };
+}
 
 // NOTE: structured outputs (output_config.format) is intentionally NOT used for
 // the block model. The full typed block schema is rejected by the API ("compiled
@@ -86,7 +113,7 @@ export function sourceKind(mime: string, filename: string): "pdf" | "image" | "t
   return "image";
 }
 
-function imageMediaType(mime: string, filename: string): string {
+export function imageMediaType(mime: string, filename: string): string {
   const m = (mime || "").toLowerCase();
   if (IMAGE_MIME.has(m)) return m === "image/jpg" ? "image/jpeg" : m;
   if (/\.png$/i.test(filename)) return "image/png";
@@ -186,6 +213,116 @@ export async function extractPdfRange(buffer: Buffer, pageStart: number, pageEnd
   return Buffer.from(await sub.save());
 }
 
+/** Base64 images over 5 MB are rejected by the API; base64 adds a third. */
+const MAX_JPEG_BYTES = Math.floor((5 * 1024 * 1024 * 3) / 4) - 1024;
+
+/**
+ * The JPEG behind a page that is nothing but one photo or scan, or null.
+ *
+ * Phone photos and colour scans saved as PDF store each page as a single JPEG.
+ * Sent as a PDF page, Claude sees that page at roughly half the resolution it
+ * gets from the image itself (about 2,650 input tokens against 5,700 on the
+ * eval's handwritten complaints), and on handwriting that cost real accuracy:
+ * Opus got 89.5-90% of key facts right from PDF pages against 92.5% from
+ * images, and left 11-14 wrong facts unflagged instead of 2. The JPEG bytes are
+ * already a valid image file, so no renderer is needed.
+ *
+ * Deliberately narrow, falling back to the PDF page whenever unsure: exactly
+ * one image, DCT-encoded, no fonts (so no text layer the model would lose), no
+ * rotation, no CMYK or inverted colours, and under the API's size cap.
+ */
+function pageJpeg(doc: PDFDocument, index: number): Buffer | null {
+  try {
+    const page = doc.getPage(index);
+    if (page.getRotation().angle % 360 !== 0) return null;
+    const res = page.node.Resources();
+    if (!res) return null;
+    const fonts = res.lookup(PDFName.of("Font"));
+    if (fonts instanceof PDFDict && fonts.keys().length > 0) return null;
+    const xobjects = res.lookup(PDFName.of("XObject"));
+    if (!(xobjects instanceof PDFDict)) return null;
+    const images: PDFRawStream[] = [];
+    for (const key of xobjects.keys()) {
+      const obj = xobjects.lookup(key);
+      if (!(obj instanceof PDFStream)) continue;
+      if (obj.dict.lookup(PDFName.of("Subtype")) !== PDFName.of("Image")) return null; // forms etc.
+      if (!(obj instanceof PDFRawStream)) return null;
+      images.push(obj);
+    }
+    if (images.length !== 1) return null;
+    const dict = images[0].dict;
+    const filter = dict.lookup(PDFName.of("Filter"));
+    const isDct =
+      filter === PDFName.of("DCTDecode") ||
+      (filter instanceof PDFArray && filter.size() === 1 && filter.lookup(0) === PDFName.of("DCTDecode"));
+    if (!isDct) return null;
+    if (dict.lookup(PDFName.of("Decode"))) return null;
+    if (dict.lookup(PDFName.of("ColorSpace")) === PDFName.of("DeviceCMYK")) return null;
+    const bytes = Buffer.from(images[0].getContents());
+    if (bytes.length > MAX_JPEG_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
+// Claude's high-resolution image tier: long edge and visual-token budget (one
+// token per 28x28 patch). An image under this is shown to the model as is.
+const CLAUDE_MAX_EDGE = 2576;
+const CLAUDE_MAX_PATCHES = 4784;
+
+function fitForClaude(w: number, h: number): [number, number] {
+  let scale = CLAUDE_MAX_EDGE / Math.max(w, h);
+  for (;;) {
+    const sw = Math.round(w * scale);
+    const sh = Math.round(h * scale);
+    if (Math.ceil(sw / 28) * Math.ceil(sh / 28) <= CLAUDE_MAX_PATCHES) return [sw, sh];
+    scale *= 0.97;
+  }
+}
+
+/**
+ * Resize a page photo to the largest size Claude reads, up or down.
+ *
+ * Upscaling adds no detail, yet it measurably helps on handwriting: phone
+ * photos of complaints found online are ~900 px wide, and the model reads them
+ * better when each character covers more image patches. On the eval's real
+ * handwritten pages the upscaled images used ~5,700 input tokens against
+ * ~2,250 as uploaded. Downscaling matters too: a 12 MP phone photo is over the
+ * API's 5 MB image cap and would fail outright. EXIF rotation is applied first.
+ * Returns the input unchanged if sharp can't read it.
+ */
+async function fitImage(data: Buffer, mediaType: string): Promise<{ data: Buffer; mediaType: string }> {
+  try {
+    const img = sharp(data, { failOn: "none" }).rotate();
+    const meta = await img.metadata();
+    let w = meta.width ?? 0;
+    let h = meta.height ?? 0;
+    if (!w || !h) return { data, mediaType };
+    if ((meta.orientation ?? 1) >= 5) [w, h] = [h, w];
+    const [tw, th] = fitForClaude(w, h);
+    const out = await img
+      .resize(tw, th, { fit: "fill", kernel: "lanczos3" })
+      .jpeg({ quality: 90 })
+      .toBuffer();
+    return out.length <= MAX_JPEG_BYTES ? { data: out, mediaType: "image/jpeg" } : { data, mediaType };
+  } catch {
+    return { data, mediaType };
+  }
+}
+
+/** One JPEG per page for the range, or null unless every page qualifies. */
+async function rangeJpegs(buffer: Buffer, pageStart: number, pageEnd: number): Promise<Buffer[] | null> {
+  const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+  const out: Buffer[] = [];
+  for (let i = pageStart; i <= pageEnd; i++) {
+    const jpeg = pageJpeg(doc, i);
+    if (!jpeg) return null;
+    out.push(jpeg);
+  }
+  return out;
+}
+
 /**
  * Build the message content for one batch. Exported so the Batch-API submitter
  * can construct the same request body the worker sends synchronously.
@@ -201,7 +338,8 @@ export async function buildBatchContent(
   filename: string,
   batch: BatchPlanItem,
   prompt: string,
-  ocrText?: string | null
+  ocrText?: string | null,
+  preferPageImages = false
 ): Promise<Array<Record<string, unknown>>> {
   if (ocrText && ocrText.trim()) return textContent(ocrText.trim(), prompt);
   if (isDocx(mime, filename)) {
@@ -209,13 +347,30 @@ export async function buildBatchContent(
     return textContent((value || "").trim(), prompt);
   }
   if (isPdf(mime, filename)) {
+    if (preferPageImages && batch.pageStart != null && batch.pageEnd != null) {
+      const jpegs = await rangeJpegs(buffer, batch.pageStart, batch.pageEnd).catch(() => null);
+      if (jpegs) {
+        const fitted = await Promise.all(jpegs.map((j) => fitImage(j, "image/jpeg")));
+        return [
+          ...fitted.map((f) => ({
+            type: "image",
+            source: { type: "base64", media_type: f.mediaType, data: f.data.toString("base64") },
+          })),
+          { type: "text", text: prompt },
+        ];
+      }
+    }
     const bytes =
       batch.pageStart != null && batch.pageEnd != null
         ? await extractPdfRange(buffer, batch.pageStart, batch.pageEnd)
         : buffer;
     return pdfContent(bytes, prompt);
   }
-  return imageContent({ mediaType: imageMediaType(mime, filename), data: buffer }, prompt);
+  const mediaType = imageMediaType(mime, filename);
+  return imageContent(
+    preferPageImages ? await fitImage(buffer, mediaType) : { mediaType, data: buffer },
+    prompt
+  );
 }
 
 function pdfContent(batch: Buffer, prompt: string): Array<Record<string, unknown>> {
@@ -237,7 +392,14 @@ function textContent(text: string, prompt: string): Array<Record<string, unknown
 /** The parsed result of one batch — the raw `{detected_language, blocks}` object
  *  the model returned, or null if the call failed. Stored as `result_json` on the
  *  batch row and later fed to {@link assembleBlocks} in reading order. */
-export type ParsedBatch = { detected_language?: string; blocks?: unknown } | null;
+export type ParsedBatch = {
+  detected_language?: string;
+  blocks?: unknown;
+  /** Translation only: names and terms the model spelled, for the job glossary. */
+  names?: unknown;
+  /** Translation only: how each page was routed (see translate/router.ts). */
+  pages?: unknown;
+} | null;
 
 function parseJsonObject(raw: string): ParsedBatch {
   const s = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
@@ -251,6 +413,43 @@ function parseJsonObject(raw: string): ParsedBatch {
   }
 }
 
+/**
+ * Ask a cheap model to turn a complete-but-unparseable reply into valid JSON
+ * without touching its content. Returns null when the repair doesn't parse
+ * either, so the caller falls back to re-running the real call.
+ */
+async function repairJson(client: Anthropic, raw: string): Promise<ParsedBatch> {
+  try {
+    const stream = client.messages.stream({
+      model: JSON_REPAIR_MODEL,
+      max_tokens: maxTokensFor(JSON_REPAIR_MODEL),
+      messages: [
+        {
+          role: "user",
+          content:
+            "The text below was meant to be one JSON object but it does not parse. " +
+            "Return the same object as valid JSON. Fix only the syntax: escape stray " +
+            "quotes and control characters, add missing commas or brackets. Do not " +
+            "change, translate, add, reorder or remove any content. Output only the " +
+            `JSON.\n\n${raw}`,
+        },
+      ],
+      output_config: { effort: "low" },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    const resp = await stream.finalMessage();
+    if (resp.usage) addClaudeUsage(JSON_REPAIR_MODEL, resp.usage);
+    return parseJsonObject(
+      resp.content
+        .filter((b): b is Anthropic.TextBlock => b.type === "text")
+        .map((b) => b.text)
+        .join("")
+    );
+  } catch {
+    return null;
+  }
+}
+
 // Run one vision/text call. Never throws — failures return null so the caller
 // surfaces them as a flagged block rather than dropping content.
 async function callBatch(
@@ -258,10 +457,14 @@ async function callBatch(
   content: Array<Record<string, unknown>>,
   index: number,
   feature: string,
-  model: string,
-  schema: Record<string, unknown> | null
+  initialModel: string,
+  schema: Record<string, unknown> | null,
+  opts: BatchCallOptions = {}
 ): Promise<ParsedBatch> {
   let lastErr: unknown = null;
+  let model = initialModel;
+  let effort = opts.effort;
+  let fellBack = false;
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     try {
       // STREAMING IS REQUIRED, not an optimisation: at this max_tokens the SDK
@@ -273,24 +476,64 @@ async function callBatch(
       // The metering proxy in ../claude.ts only wraps .create — it leaves
       // .stream alone precisely so streaming call sites don't get double
       // counted — so this one meters itself from finalMessage() below.
+      const outputConfig: Record<string, unknown> = {};
+      // Structured outputs: force schema-valid JSON when a schema is supplied.
+      if (schema) outputConfig.format = { type: "json_schema", schema };
+      if (effort) outputConfig.effort = effort;
       const stream = client.messages.stream({
         model,
-        max_tokens: MAX_TOKENS,
+        max_tokens: maxTokensFor(model),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         messages: [{ role: "user", content: content as any }],
-        // Structured outputs: force schema-valid JSON when a schema is supplied.
-        ...(schema ? { output_config: { format: { type: "json_schema" as const, schema } } } : {}),
+        ...(Object.keys(outputConfig).length ? { output_config: outputConfig } : {}),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
       const resp = await stream.finalMessage();
       if (resp.usage) addClaudeUsage(model, resp.usage);
+
+      if ((resp.stop_reason as string) === "refusal") {
+        lastErr = new Error(`refusal from ${model}`);
+        if (opts.fallback && !fellBack) {
+          logError({
+            category: "extraction",
+            message: `${feature} batch ${index}: ${model} declined it, retrying on ${opts.fallback.model}`,
+            severity: "warning",
+            metadata: { feature, batch: index, model, fallback: opts.fallback.model },
+          });
+          model = opts.fallback.model;
+          effort = opts.fallback.effort;
+          fellBack = true;
+          attempt--; // a refusal is not a failed attempt of the fallback model
+          continue;
+        }
+        break; // the same model will decline again
+      }
+
       const txt = resp.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("");
       const parsed = parseJsonObject(txt);
       if (parsed) return parsed;
-      lastErr = new Error("model did not return valid JSON");
+      // A reply cut off at max_tokens is missing content, which no syntax fix
+      // can restore; only a complete reply is worth repairing.
+      if (resp.stop_reason !== "max_tokens" && txt.trim()) {
+        const repaired = await repairJson(client, txt);
+        if (repaired) {
+          logError({
+            category: "extraction",
+            message: `${feature} batch ${index}: repaired invalid JSON from ${model}`,
+            severity: "warning",
+            metadata: { feature, batch: index, model },
+          });
+          return repaired;
+        }
+      }
+      lastErr = new Error(
+        resp.stop_reason === "max_tokens"
+          ? "model output hit max_tokens"
+          : "model did not return valid JSON"
+      );
     } catch (err) {
       lastErr = err;
     }
@@ -391,7 +634,8 @@ export interface StructuredVisionResult {
  * durable-queue worker calls this once per batch, each in its own invocation.
  *
  * Pass `ocrText` to structure text Sarvam already extracted; omit it to fall
- * back to sending the source pixels.
+ * back to sending the source pixels. `opts` sets effort and a model to fall back
+ * to when the first one declines the request.
  */
 export async function runBatch(
   buffer: Buffer,
@@ -402,12 +646,13 @@ export async function runBatch(
   feature: string,
   modelOverride?: string,
   schema: Record<string, unknown> | null = null,
-  ocrText?: string | null
+  ocrText?: string | null,
+  opts: BatchCallOptions = {}
 ): Promise<ParsedBatch> {
   const client = getAnthropicClient();
   const model = modelOverride?.trim() || DEFAULT_MODEL;
-  const content = await buildBatchContent(buffer, mime, filename, batch, prompt, ocrText);
-  return callBatch(client, content, batch.index, feature, model, schema);
+  const content = await buildBatchContent(buffer, mime, filename, batch, prompt, ocrText, opts.preferPageImages);
+  return callBatch(client, content, batch.index, feature, model, schema, opts);
 }
 
 /**

@@ -6,7 +6,7 @@ set -euo pipefail
 # (interactive, needs ports 80/443 open first) or create your secrets file.
 #
 # PREREQUISITES (do these first):
-#   1. SSH in:  ssh root@204.168.160.193
+#   1. SSH in:  ssh root@5.222.121.100
 #   2. cd /opt/legal-ai-product && git pull origin main
 #   3. Create the secrets file:
 #        cp .env.production.local.example .env.production.local

@@ -153,6 +153,10 @@ no index, every High Court vector query reads every High Court chunk):
 SET maintenance_work_mem = '2GB';   -- an HNSW build is far slower once the graph outgrows this
 CREATE INDEX CONCURRENTLY idx_chunks_hc_embedding ON case_chunks_hc USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX CONCURRENTLY idx_chunks_hc_text_fts ON case_chunks_hc USING gin (to_tsvector('english', chunk_text));
+-- the case-level lane (issue + headnotes) and exact-citation lookup; without
+-- the first, every search reads every High Court case row (2.5 s at 420k cases)
+CREATE INDEX CONCURRENTLY idx_hc_issue_headnotes_fts ON high_court_cases USING gin (to_tsvector('english', coalesce(issue_for_consideration,'') || ' ' || coalesce(headnotes,'')));
+CREATE INDEX CONCURRENTLY idx_hc_extracted_citation ON high_court_cases (extracted_citation) WHERE extracted_citation IS NOT NULL;
 ```
 
 The High Court HNSW index is ~7.8 KB per chunk, and it only stays fast in

@@ -3,7 +3,7 @@
 One-time steps to take the current `main` fully live. For routine deploys after
 this, use [deploying-changes.md](deploying-changes.md).
 
-Box: `root@204.168.160.193`, checkout `/opt/legal-ai-product`.
+Box: `root@5.222.121.100`, checkout `/opt/legal-ai-product`.
 
 ---
 
@@ -54,7 +54,7 @@ been filled in — the file's only working Razorpay credentials were test-mode.
 To re-verify at any time, or after rotating the key:
 
 ```bash
-ssh root@204.168.160.193
+ssh root@5.222.121.100
 cd /opt/legal-ai-product
 nano .env.production.local        # replace <your live secret> on the RAZORPAY_KEY_SECRET line
 ```
@@ -140,7 +140,7 @@ read/write/delete on `legal-judgments`, tested with a put + delete round-trip.
 **Finish it** — swap the key pair to set 28/29, then reload:
 
 ```bash
-ssh root@204.168.160.193
+ssh root@5.222.121.100
 cd /opt/legal-ai-product
 F=.env.production.local.bak-predupe-1786445786223
 cp .env.production.local ".env.production.local.bak-r2creds-$(date +%Y%m%d%H%M%S)"
@@ -223,7 +223,7 @@ Released `prod-20260811-120912`. `npm ci` → build → migrations (0 applied, 2
 skipped — 028 is parked) → zero-downtime `pm2 reload` of both cluster workers.
 
 ```bash
-ssh root@204.168.160.193
+ssh root@5.222.121.100
 cd /opt/legal-ai-product
 bash scripts/deploy.sh
 ```

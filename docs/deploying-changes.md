@@ -9,7 +9,7 @@ Your laptop  ──git push──►  GitHub (main)  ──(does NOT auto-deploy
                                           you SSH in and run deploy.sh ───┘
 ```
 
-Production runs on the Hetzner box at `204.168.160.193` (`getlegalbrain.com`):
+Production runs on the Hetzner box at `5.222.121.100` (`getlegalbrain.com`):
 Next.js under pm2 (cluster mode) + Postgres, behind nginx. There is no Vercel.
 
 ---
@@ -19,7 +19,7 @@ Next.js under pm2 (cluster mode) + Postgres, behind nginx. There is no Vercel.
 1. **Commit & push** your change to `main` (from your laptop).
 2. **SSH into the box:**
    ```bash
-   ssh root@204.168.160.193
+   ssh root@5.222.121.100
    ```
 3. **Deploy:**
    ```bash
@@ -47,7 +47,7 @@ Secrets are **NOT in git** — they live only in `/opt/legal-ai-product/.env.pro
 on the box. So you edit that file directly on the box; a `git pull` never touches it.
 
 ```bash
-ssh root@204.168.160.193
+ssh root@5.222.121.100
 cd /opt/legal-ai-product
 nano .env.production.local          # edit with KEY=value  (NEVER "KEY - value")
 ```

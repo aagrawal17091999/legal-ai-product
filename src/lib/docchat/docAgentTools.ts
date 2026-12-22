@@ -49,6 +49,9 @@ const SEARCH_MAX_LIMIT = numEnv("DOC_AGENT_SEARCH_MAX", 30);
 const SCAN_MAX_MATCHES = numEnv("DOC_AGENT_SCAN_MAX_MATCHES", 60);
 /** Characters of context returned either side of each scan match. */
 const SCAN_CONTEXT_CHARS = numEnv("DOC_AGENT_SCAN_CONTEXT", 220);
+/** Postgres statement_timeout for one scan, in milliseconds. The pattern comes
+ *  from the model, so this is what stops a runaway regex holding a connection. */
+const SCAN_STATEMENT_TIMEOUT_MS = numEnv("DOC_AGENT_SCAN_TIMEOUT_MS", 10_000);
 
 /** Per-call character budgets for the two "read deeply" tools. */
 const SECTION_MAX_CHARS = numEnv("DOC_AGENT_SECTION_CHARS", 30_000);
@@ -298,9 +301,20 @@ async function scanDocuments(
   const pattern = String(input.pattern ?? "").trim();
   if (!pattern) return { text: "scan_documents requires a pattern.", chunks: [] };
 
+  // SET LOCAL only lasts for the current transaction, and outside one Postgres
+  // ignores it with a warning, so the scan runs inside BEGIN/COMMIT. A plain
+  // SET is not an option: the pool goes through pgbouncer in transaction mode,
+  // where a session setting would stick to the server connection and leak into
+  // other clients' queries.
   const client = await pool.connect();
+  let inTransaction = false;
+  let releaseError: Error | undefined;
   try {
-    await client.query("SET LOCAL statement_timeout = '10s'");
+    await client.query("BEGIN");
+    inTransaction = true;
+    await client.query("SELECT set_config('statement_timeout', $1, true)", [
+      String(SCAN_STATEMENT_TIMEOUT_MS),
+    ]);
     const { rows } = await client.query(
       `SELECT dc.id AS chunk_id, dc.document_id, wd.filename AS document_name,
               dc.page_no, dc.chunk_index, dc.chunk_text,
@@ -313,6 +327,8 @@ async function scanDocuments(
         LIMIT $3`,
       [ctx.workspaceId, `(${pattern})`, SCAN_MAX_MATCHES]
     );
+    await client.query("COMMIT");
+    inTransaction = false;
 
     if (rows.length === 0) {
       return {
@@ -367,10 +383,23 @@ async function scanDocuments(
       chunks,
     };
   } catch (err) {
+    if (inTransaction) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackErr) {
+        // A connection that cannot roll back must not go back to the pool.
+        releaseError = rollbackErr instanceof Error ? rollbackErr : new Error(String(rollbackErr));
+      }
+    }
     const msg = err instanceof Error ? err.message : String(err);
-    // Invalid regex is a model error, not a system fault — hand it back so the
-    // agent can retry with a corrected pattern.
-    if (/invalid regular expression|statement timeout|canceling statement/i.test(msg)) {
+    const code = (err as { code?: string } | null)?.code;
+    // An invalid regex (2201B) or a timed-out one (57014) is a model error, not
+    // a system fault: hand it back so the agent can retry with a simpler pattern.
+    if (
+      code === "57014" ||
+      code === "2201B" ||
+      /invalid regular expression|statement timeout|canceling statement/i.test(msg)
+    ) {
       return {
         text:
           `That pattern could not be run (${msg}). Simplify it — plain alternation like ` +
@@ -380,7 +409,7 @@ async function scanDocuments(
     }
     throw err;
   } finally {
-    client.release();
+    client.release(releaseError);
   }
 }
 

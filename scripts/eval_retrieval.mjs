@@ -121,11 +121,10 @@ async function ftsChunks(query, limit) {
     ),
     pool.query(
       `SELECT ch.id AS chunk_id, ch.source_table, ch.source_id, ch.chunk_text,
-              ts_rank(to_tsvector('english', ch.chunk_text),
-                      plainto_tsquery('english', $1)) AS rank
-         FROM case_chunks ch
-        WHERE ch.source_table = 'high_court_cases'
-          AND to_tsvector('english', ch.chunk_text) @@ plainto_tsquery('english', $1)
+              ts_rank(t.tsv, plainto_tsquery('english', $1)) AS rank
+         FROM case_chunks_hc_tsv t
+         JOIN case_chunks ch ON ch.id = t.chunk_id AND ch.source_table = 'high_court_cases'
+        WHERE t.tsv @@ plainto_tsquery('english', $1)
         ORDER BY rank DESC LIMIT $2`,
       [query, limit]
     ),

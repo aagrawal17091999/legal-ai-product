@@ -152,9 +152,8 @@ no index, every High Court vector query reads every High Court chunk):
 ```sql
 SET maintenance_work_mem = '2GB';   -- an HNSW build is far slower once the graph outgrows this
 CREATE INDEX CONCURRENTLY idx_chunks_hc_embedding ON case_chunks_hc USING hnsw (embedding vector_cosine_ops);
-CREATE INDEX CONCURRENTLY idx_chunks_hc_text_fts ON case_chunks_hc USING gin (to_tsvector('english', chunk_text));
--- search reads stored tsvectors from case_chunks_hc_tsv (migration 039)
--- instead; once 039 is applied this index is unused and can be dropped
+-- full-text search needs no index here: it reads stored tsvectors from
+-- case_chunks_hc_tsv, which migration 039 fills and indexes
 -- the case-level lane (issue + headnotes) and exact-citation lookup; without
 -- the first, every search reads every High Court case row (2.5 s at 420k cases)
 CREATE INDEX CONCURRENTLY idx_hc_issue_headnotes_fts ON high_court_cases USING gin (to_tsvector('english', coalesce(issue_for_consideration,'') || ' ' || coalesce(headnotes,'')));

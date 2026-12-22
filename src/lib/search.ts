@@ -281,11 +281,10 @@ function emptyTrace(): RetrievalTrace {
 }
 
 /**
- * ts_rank re-parses every matching chunk's text, so a broad query over the
- * High Court partition costs ~0.36 ms per match: "quashing 498A FIR on
- * settlement" matches 20k Delhi chunks and took 7.4 s. Past the cap this lane
- * returns nothing for that query; the vector and metadata lanes still bring
- * High Court hits, and a query that broad gets little from lexical ranking.
+ * The High Court lane ranks from stored tsvectors (case_chunks_hc_tsv,
+ * migration 039), so even a query matching 20k Delhi chunks ranks in ~0.2 s.
+ * The cap stays as a backstop: past it this lane returns nothing for that
+ * query, and the vector and metadata lanes still bring High Court hits.
  */
 const HC_FTS_TIMEOUT_MS = 1500;
 
@@ -361,13 +360,11 @@ async function ftsChunks(
              NULL::text AS petitioner, NULL::text AS respondent,
              hc.disposal_nature, hc.year, NULL::text AS path, hc.pdf_url,
              hc.acts_cited, hc.judge_names, hc.keywords,
-             ts_rank(to_tsvector('english', ch.chunk_text),
-                     plainto_tsquery('english', $${paramOffset + 1})) AS rank
-      FROM case_chunks ch
+             ts_rank(t.tsv, plainto_tsquery('english', $${paramOffset + 1})) AS rank
+      FROM case_chunks_hc_tsv t
+      JOIN case_chunks ch ON ch.id = t.chunk_id AND ch.source_table = 'high_court_cases'
       JOIN high_court_cases hc ON ch.source_id = hc.id
-      WHERE ch.source_table = 'high_court_cases'
-        AND to_tsvector('english', ch.chunk_text)
-            @@ plainto_tsquery('english', $${paramOffset + 1})
+      WHERE t.tsv @@ plainto_tsquery('english', $${paramOffset + 1})
         ${clauses}
       ORDER BY rank DESC
       LIMIT ${limit}

@@ -21,7 +21,7 @@ set -euo pipefail
 
 # Reference tables whose DATA is excluded (schema is still captured so the dump
 # restores standalone). Keep in sync with scripts/dump-reference-data.sh.
-EXCLUDE_DATA=(supreme_court_cases high_court_cases case_chunks case_paragraphs)
+EXCLUDE_DATA=(supreme_court_cases high_court_cases case_chunks case_chunks_hc_tsv case_paragraphs)
 
 ENV_FILE="${ENV_FILE:-.env.local}"
 UPLOAD=0

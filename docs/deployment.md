@@ -22,7 +22,7 @@ one artifact (below).
 ## Two classes of data
 
 - **Reference data** — `supreme_court_cases`, `high_court_cases`, `case_chunks`,
-  `case_paragraphs`. Read-only, huge (~16GB raw), expensive to rebuild (Voyage
+  `case_chunks_hc_tsv`, `case_paragraphs`. Read-only, huge (~16GB raw), expensive to rebuild (Voyage
   embeddings). Built ONCE, restored identically into every environment.
 - **Application data** — everything else. User-generated, per-environment, backed
   up nightly.

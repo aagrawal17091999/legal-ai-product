@@ -22,6 +22,7 @@ REFERENCE_TABLES=(
   supreme_court_cases
   high_court_cases
   case_chunks
+  case_chunks_hc_tsv
   case_paragraphs
 )
 

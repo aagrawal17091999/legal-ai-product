@@ -57,7 +57,7 @@ fi
 SAFE_TARGET="$(printf '%s' "$DATABASE_URL" | sed -E 's#://[^@]*@#://***@#')"
 echo "About to RESTORE reference tables from '${SRC}' into:"
 echo "    ${SAFE_TARGET}"
-echo "This drops & recreates: supreme_court_cases, high_court_cases, case_chunks, case_paragraphs."
+echo "This drops & recreates: supreme_court_cases, high_court_cases, case_chunks, case_chunks_hc_tsv, case_paragraphs."
 echo "App data (users/chats/payments/workspaces) is NOT touched."
 if [ "${YES:-0}" != "1" ]; then
   read -r -p "Type the target database name to confirm: " CONFIRM

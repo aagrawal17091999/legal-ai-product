@@ -10,7 +10,7 @@ import { useCreditsContext } from "@/components/credits/CreditsProvider";
 import Button from "@/components/ui/Button";
 import Spinner from "@/components/ui/Spinner";
 import SearchableSelect from "@/components/ui/SearchableSelect";
-import { LANGUAGE_NAMES } from "@/lib/sarvam/languages";
+import { LANGUAGE_NAMES } from "@/lib/translate/languages";
 
 interface TranslationJob {
   id: string;

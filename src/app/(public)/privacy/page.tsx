@@ -35,7 +35,7 @@ const SUBPROCESSORS: { name: string; purpose: string; data: string }[] = [
   },
   {
     name: "Sarvam AI",
-    purpose: "Reading scanned documents (OCR) and translation",
+    purpose: "Reading scanned documents (OCR)",
     data: "Page images and extracted text from documents you upload",
   },
   {

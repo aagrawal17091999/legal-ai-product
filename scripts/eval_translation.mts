@@ -3,9 +3,9 @@
  * Translation eval harness. See eval/translation/README.md for the set itself.
  *
  *   npm run eval:translate -- draft [--id X] [--force]        draft gold references
- *   npm run eval:translate -- run --system prod [--id X]      run a system over the set
- *   npm run eval:translate -- score --system prod [--id X]    judge a run
- *   npm run eval:translate -- report [prod opus55-vision ...] table by category
+ *   npm run eval:translate -- run --system routed [--id X]      run a system over the set
+ *   npm run eval:translate -- score --system routed [--id X]    judge a run
+ *   npm run eval:translate -- report [routed opus55-vision ...] table by category
  *
  * Systems are defined in eval/translation/harness/systems.mts. Results land in
  * eval/translation/results/<system>/ (outputs/, scores/), so runs can be compared.
@@ -158,9 +158,9 @@ if (cmd === "draft") {
   const { draft } = await import("../eval/translation/harness/draft.mts");
   await draft({ id: ID, force: FORCE, concurrency: CONC });
 } else if (cmd === "run") {
-  await run(arg("system") ?? "prod");
+  await run(arg("system") ?? "routed");
 } else if (cmd === "score") {
-  await score(arg("system") ?? "prod");
+  await score(arg("system") ?? "routed");
 } else if (cmd === "report") {
   const names = argv.slice(1).filter((a) => !a.startsWith("--"));
   report(names.length ? names : existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR) : []);

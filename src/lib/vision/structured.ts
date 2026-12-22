@@ -7,10 +7,9 @@
  * italic/bold and a `flagged` marker for spans the model couldn't read.
  *
  * There are two ways the source reaches Claude:
- *   - TEXT (preferred): Sarvam Doc AI has already read the page pixels and given
+ *   - TEXT (OCR only): Sarvam Doc AI has already read the page pixels and given
  *     us Markdown (see src/lib/sarvam/client.ts), so Claude gets `ocrText` and
- *     only has to structure/translate it. Cheaper, and Sarvam reads Indian-script
- *     court scans better than a general vision model.
+ *     only has to structure it. Translation never takes this path.
  *   - VISION (fallback): no Sarvam text — the raw PDF/image goes to Claude, which
  *     reads AND structures in one pass. This is the original path, kept intact so
  *     a Sarvam outage or an empty Sarvam wallet degrades instead of failing.

@@ -1,21 +1,20 @@
 /**
- * Translation target languages.
+ * Translation target languages, and the script checks that tell whether a page
+ * really came back translated.
  *
- * The 22 languages in the Eighth Schedule of the Constitution plus English —
- * the set Sarvam's stack covers. The translation itself is done by Claude (which
- * is not restricted to these), so this list is a PRODUCT choice: it keeps the
- * feature to the languages Indian legal filings actually need and to the ones
- * the OCR reading step is tuned for. Widening it is a one-line change here.
+ * The 22 languages in the Eighth Schedule of the Constitution plus English. The
+ * translation is done by Claude, which is not restricted to these, so the list
+ * is a PRODUCT choice: the languages Indian legal filings actually need.
+ * Widening it is a one-line change here.
  *
- * The BCP-47 codes are Sarvam's (`hi-IN`, `ta-IN`, …) and are kept so a future
- * caller can pass a source/target language hint to a Sarvam endpoint; the
- * digitise call deliberately sends none (the source language is auto-detected).
+ * The BCP-47 codes (`hi-IN`, `ta-IN`, …) are only used to look up a language's
+ * script.
  */
 
 export interface SupportedLanguage {
   /** Display name — also what's stored in translation_jobs.target_language. */
   name: string;
-  /** Sarvam BCP-47 code. */
+  /** BCP-47 code. */
   code: string;
 }
 
@@ -58,34 +57,20 @@ export function isSupportedLanguage(name: string): boolean {
   return findLanguage(name) !== undefined;
 }
 
-/** Sarvam BCP-47 code for a display name, or null if unsupported. */
+/** BCP-47 code for a display name, or null if unsupported. */
 export function languageCode(name: string): string | null {
   return findLanguage(name)?.code ?? null;
 }
 
 /**
- * Display name for a Sarvam code — used to record the DETECTED source language
- * in a form the UI already shows. Falls back to the raw code so an unexpected
- * value still surfaces something meaningful rather than "Unknown".
- */
-export function languageName(code: string): string {
-  const needle = (code || "").trim().toLowerCase();
-  return SUPPORTED_LANGUAGES.find((l) => l.code.toLowerCase() === needle)?.name || code;
-}
-
-/**
  * Writing system for each supported language.
  *
- * Used to tell whether a translation actually happened: `sarvam-translate:v1` is
- * an instruction-tuned LLM, and when it drops out of "translate" mode it returns
- * the input verbatim with HTTP 200. Absence and failure we already detect; a
- * confident echo we did not. Comparing how much SOURCE-script text survived into
- * the output catches it, and script is the cheapest reliable signal.
- *
- * Manipuri is written in both Bengali and Meetei Mayek; it is mapped to Bengali
- * because that is what Sarvam emits. Where a script is unknown the check is
- * skipped rather than guessed — a missed echo is recoverable, a false positive
- * would push every job onto the expensive fallback.
+ * Used to tell whether a translation actually happened: a model can return the
+ * page structured but still in the source language. Comparing how much
+ * source-script text survived into the output catches that, and script is the
+ * cheapest reliable signal. Manipuri is written in both Bengali and Meetei
+ * Mayek; it is mapped to Bengali. Where a script is unknown the check is skipped
+ * rather than guessed.
  */
 export type Script =
   | "latin"
@@ -149,7 +134,7 @@ export function scriptOf(code: string): Script | null {
 }
 
 /** How many characters of `script` appear in `text`. */
-export function countScript(text: string, script: Script): number {
+function countScript(text: string, script: Script): number {
   return (text.match(new RegExp(`[${RANGE[script]}]`, "g")) ?? []).length;
 }
 
@@ -211,58 +196,12 @@ export function stripGlosses(text: string, target: Script): string {
 /** Letters that must be present before a script census means anything. */
 const MIN_LETTERS_TO_JUDGE = 50;
 
-/** Share of counted letters one script must hold to be called dominant. */
-const DOMINANT_SHARE = 0.6;
-
-/**
- * The script `text` is predominantly written in, or null when there isn't enough
- * evidence — too few letters, or a genuinely mixed document. Characters in
- * scripts absent from RANGE simply aren't counted, so an unsupported writing
- * system yields null rather than a wrong answer.
- */
-export function dominantScript(text: string): Script | null {
-  let total = 0;
-  let best: Script | null = null;
-  let bestCount = 0;
-  for (const script of Object.keys(RANGE) as Script[]) {
-    const n = countScript(text, script);
-    total += n;
-    if (n > bestCount) {
-      bestCount = n;
-      best = script;
-    }
-  }
-  if (total < MIN_LETTERS_TO_JUDGE || !best) return null;
-  return bestCount / total >= DOMINANT_SHARE ? best : null;
-}
-
-/**
- * Whether `text` is plausibly written in `code`'s language.
- *
- * This exists because Sarvam /text-lid reported `en-IN` for a page that was
- * 96.6% Devanagari, and the pipeline believed it — with the target also English,
- * the "already in the target language" short-circuit fired and the document was
- * never translated at all. Script is a coarse signal (it cannot tell Hindi from
- * Marathi) but it is decisive for exactly the failure that occurred: a detection
- * naming a language written in a completely different script from the text.
- *
- * Returns true whenever there is genuine doubt, so the cheap Sarvam path is only
- * abandoned on positive evidence that the detection is wrong.
- */
-export function scriptMatchesLanguage(text: string, code: string): boolean {
-  const claimed = scriptOf(code);
-  const actual = dominantScript(text);
-  if (!claimed || !actual) return true;
-  return claimed === actual;
-}
-
 /**
  * Share of `text`'s letters that are NOT in `code`'s script, or null when there
  * isn't enough text to judge.
  *
- * This is the output-side counterpart to {@link scriptMatchesLanguage}: it asks
- * "does this finished translation still look like the source?" rather than "what
- * language is this input?". A real translation scores near zero — proper nouns
+ * It asks "does this finished translation still look like the source?". A real
+ * translation scores near zero — proper nouns
  * are transliterated, not copied — so anything substantial means the model
  * structured the text without translating it.
  */

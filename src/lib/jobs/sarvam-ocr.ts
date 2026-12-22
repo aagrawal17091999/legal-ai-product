@@ -1,29 +1,23 @@
 /**
- * Sarvam stages for OCR + Translation: reading, then translating.
+ * Sarvam Doc AI read stage for OCR jobs.
  *
- * Reading a page, translating it and structuring it used to be ONE Claude vision
- * call. Sarvam now does the first two — Doc AI reads the pixels (₹0.50/page) and
- * /translate translates the text — leaving Claude one job: turning prose into the
- * typed block model, which is what preserves the `flagged` illegible-span
- * markers, citation italics and kv/partyLabel/signature typing that Sarvam's
- * Markdown cannot express. Because Claude no longer reads OR translates, that
- * step runs on Haiku. Note the "no longer translates" is what buys the cheap
- * tier: when a unit falls back to Claude translating, it goes back to the strong
- * model (see the model selection in ocr.ts / translate.ts).
+ * Doc AI reads the page pixels (₹0.50/page), leaving Claude one job: turning
+ * prose into the typed block model, which is what preserves the `flagged`
+ * illegible-span markers, citation italics and kv/partyLabel/signature typing
+ * that Sarvam's Markdown cannot express. Because Claude no longer reads, that
+ * step runs on Haiku (see ocr.ts).
  *
- * Three background steps, run by the cron worker each tick:
+ * Translation does not use Sarvam: Claude reads and translates the pixels in
+ * one call (see lib/translate/run.ts).
  *
- *   submitSarvamOcrBatches()  ocr_pending     → ocr_submitted    (10 req/min cap)
- *   pollSarvamOcrBatches()    ocr_submitted   → xlate_pending    (translation jobs)
- *                                             → pending|planned  (OCR jobs)
- *   runSarvamTranslations()   xlate_pending   → pending|planned  (text translated)
+ * Two background steps, run by the cron worker each tick:
  *
- * Each stage degrades independently and never fails a user's job:
- *   - read fails/402/stalls    → fallbackToVision(): Claude reads the pixels
- *   - translate fails/undetected language → fallbackToClaudeTranslation():
- *     Claude translates while structuring, still working from Sarvam's read
- * So Sarvam can be down, or its wallet empty, and jobs still complete on the
- * original single-pass Claude behaviour.
+ *   submitSarvamOcrBatches()  ocr_pending   → ocr_submitted  (10 req/min cap)
+ *   pollSarvamOcrBatches()    ocr_submitted → pending
+ *
+ * A failed, out-of-credits or stalled read goes to fallbackToVision(), where
+ * Claude reads the pixels itself, so Sarvam can be down or its wallet empty and
+ * jobs still complete.
  */
 
 import { getR2Object } from "../r2";
@@ -35,10 +29,6 @@ import {
   completeSarvamOcr,
   fallbackToVision,
   requeueSarvamUnits,
-  claimXlateBatches,
-  completeXlate,
-  fallbackToClaudeTranslation,
-  requeueXlateUnits,
   getJobSource,
   type BatchRow,
   type JobSource,
@@ -47,16 +37,12 @@ import {
   submitDigitise,
   getJobStatus,
   getDigitiseText,
-  identifyLanguage,
-  translatePageText,
   isTerminal,
   SarvamOutOfCreditsError,
   SarvamRateLimitError,
-  SarvamUntranslatedError,
   SARVAM_RATE_LIMIT_PER_MIN,
 } from "../sarvam/client";
-import { languageCode, scriptMatchesLanguage } from "../sarvam/languages";
-import { withMeter, addSarvamUsage, addSarvamTranslateUsage } from "../billing/meter";
+import { withMeter, addSarvamUsage } from "../billing/meter";
 import { logError } from "../error-logger";
 
 /** Units to submit per tick, before the 10 req/min window clamps it further. */
@@ -235,165 +221,6 @@ export async function pollSarvamOcrBatches(): Promise<{ done: number; fellBack: 
       });
       // Leave it in flight; revertStuckSarvamUnits() is the backstop if it never
       // recovers, so a transient network blip doesn't cost us the cheap read.
-    }
-  }
-
-  return { done, fellBack };
-}
-
-/**
- * Units translated per tick.
- *
- * A 10-page unit is ~2,300 chars/page ÷ 1,800 chars/request ≈ 15-20 /translate
- * calls, and the endpoint allows 60/min. Only the dispatcher runs this step (so
- * peer lanes don't multiply it) and the cron fires once a minute, which puts 3
- * units/tick at roughly 45-60 calls/min — at the limit without exceeding it.
- * Raise it only alongside a higher Sarvam plan.
- */
-const XLATE_UNITS_PER_TICK = Number(process.env.SARVAM_XLATE_UNITS_PER_TICK) || 3;
-
-/** Meter one unit's Sarvam translation (₹20/10K chars) against the job owner. */
-async function meterTranslation(
-  userId: number,
-  unit: BatchRow,
-  chars: number
-): Promise<void> {
-  await withMeter(
-    { userId, feature: "translate", refId: unit.job_id },
-    async () => {
-      addSarvamTranslateUsage(chars);
-    }
-  );
-}
-
-/**
- * Translate claimed units with Sarvam, then hand them to Claude for structuring.
- *
- * The source language is detected per unit via /text-lid, because
- * sarvam-translate:v1 requires an explicit source (only mayura:v1 accepts
- * "auto"). /text-lid covers 11 languages while /translate covers 23, so an
- * undetectable source — Urdu, Assamese, Santali — falls back to Claude
- * translating, which it does perfectly well.
- */
-export async function runSarvamTranslations(): Promise<{ done: number; fellBack: number }> {
-  const units = await claimXlateBatches(XLATE_UNITS_PER_TICK);
-  let done = 0;
-  let fellBack = 0;
-
-  const owners = new Map<string, { userId: number; target: string | null } | null>();
-
-  for (const unit of units) {
-    const sourceText = unit.ocr_text?.trim();
-    if (!sourceText) {
-      // Nothing was read — shouldn't happen (this stage is only reached after a
-      // successful read), but never strand the unit.
-      await fallbackToClaudeTranslation([unit.id], "No text to translate.");
-      fellBack++;
-      continue;
-    }
-
-    try {
-      if (!owners.has(unit.job_id)) {
-        const src = await getJobSource(unit.job_kind, unit.job_id);
-        owners.set(
-          unit.job_id,
-          src ? { userId: src.user_id, target: src.target_language } : null
-        );
-      }
-      const owner = owners.get(unit.job_id);
-      const targetCode = owner?.target ? languageCode(owner.target) : null;
-      if (!targetCode) {
-        await fallbackToClaudeTranslation([unit.id], "Unsupported target language.");
-        fellBack++;
-        continue;
-      }
-
-      const sourceCode = await identifyLanguage(sourceText);
-      if (!sourceCode) {
-        await fallbackToClaudeTranslation([unit.id], "Source language not recognised.");
-        fellBack++;
-        continue;
-      }
-
-      // /text-lid is not always right, and being wrong here is expensive: it
-      // reported `en-IN` for a page of 96.6% Devanagari, which (with an English
-      // target) made the equal-codes branch below skip translation entirely and
-      // ship raw Hindi to the user as the finished translation. A detection that
-      // names a language written in a different script from the text is not
-      // trustworthy enough to route on, so hand the unit to Claude, which
-      // identifies the source itself while translating.
-      if (!scriptMatchesLanguage(sourceText, sourceCode)) {
-        logError({
-          category: "extraction",
-          message:
-            `Sarvam detected ${sourceCode} but unit ${unit.id} is not written in that ` +
-            `script — falling back to Claude translation.`,
-          severity: "warning",
-          metadata: { feature: "sarvam_lid_mismatch", jobId: unit.job_id, sourceCode },
-        });
-        await fallbackToClaudeTranslation([unit.id], "Source language unclear; translating directly.");
-        fellBack++;
-        continue;
-      }
-
-      // Already in the target language — nothing to translate, and paying to
-      // "translate" hi-IN→hi-IN would be waste. Safe to trust only because the
-      // script check above has confirmed the text really is in this language.
-      if (sourceCode === targetCode) {
-        if (await completeXlate(unit.id, sourceText, sourceCode)) done++;
-        continue;
-      }
-
-      const translated = await translatePageText(sourceText, sourceCode, targetCode);
-      if (!translated.trim()) {
-        await fallbackToClaudeTranslation([unit.id], "Translation returned no text.");
-        fellBack++;
-        continue;
-      }
-
-      // Meter only if this call won the transition, so a reclaimed lease can't
-      // charge the same unit twice.
-      if (!(await completeXlate(unit.id, translated, sourceCode))) continue;
-      done++;
-      if (owner) await meterTranslation(owner.userId, unit, sourceText.length);
-    } catch (err) {
-      if (err instanceof SarvamOutOfCreditsError) {
-        alertOutOfCredits("translate");
-        await fallbackToClaudeTranslation([unit.id], "Translation service unavailable.");
-        fellBack++;
-        continue;
-      }
-      if (err instanceof SarvamRateLimitError) {
-        await requeueXlateUnits([unit.id], "Translation service busy; retrying.");
-        continue;
-      }
-      if (err instanceof SarvamUntranslatedError) {
-        // Sarvam answered 200 but handed a chunk back untranslated, and the
-        // in-place retry didn't help. Requeueing would just spend attempts on
-        // the same outcome, so hand the unit to Claude now. Logged as a warning
-        // rather than swallowed: a rising count here means /translate is
-        // degrading on a language pair or a document shape and we want to see it.
-        logError({
-          category: "extraction",
-          message: `Sarvam returned untranslated text for unit ${unit.id}: ${describe(err)}`,
-          error: err,
-          severity: "warning",
-          metadata: { feature: "sarvam_translate_echo", jobId: unit.job_id },
-        });
-        await fallbackToClaudeTranslation([unit.id], "Translation incomplete; retranslating.");
-        fellBack++;
-        continue;
-      }
-      logError({
-        category: "extraction",
-        message: `Sarvam translation failed for unit ${unit.id}: ${describe(err)}`,
-        error: err,
-        severity: "warning",
-        metadata: { feature: "sarvam_translate", jobId: unit.job_id },
-      });
-      // Return it for another attempt; once xlate_attempts runs out,
-      // revertExhaustedXlateUnits() hands it to Claude.
-      await requeueXlateUnits([unit.id], "Translation failed; retrying.");
     }
   }
 

@@ -8,8 +8,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Block, Run, TranslationResult } from "@/lib/translate/model";
-import { type Item, itemDir, pageImages, pagePaths, claudeText, addCost, mapLimit } from "./common.mts";
-import { sarvamRead, joinPages, type PageText } from "./readers.mts";
+import { type Item, itemDir, pageImages, pagePaths, claudeText, mapLimit } from "./common.mts";
+import { type PageText } from "./readers.mts";
 import { v2 } from "./v2.mts";
 
 export interface SystemOutput {
@@ -54,71 +54,8 @@ export function blocksToText(blocks: Block[]): string {
   return out.join("\n\n");
 }
 
-// ── prod: the pipeline as it runs in production today ───────────────────────
-/**
- * Mirrors src/lib/jobs/sarvam-ocr.ts + the cron worker's processOne for a job of
- * one batch (every item here is at most 10 pages): Sarvam reads, Sarvam
- * translates when it can identify the language, Claude structures (Haiku 4.5,
- * escalating to Sonnet 4.6 when the output looks untranslated), and Claude
- * vision (Sonnet 4.6) takes over whenever a Sarvam stage fails.
- */
-export const prod: System = async (item) => {
-  const { identifyLanguage, translatePageText, SarvamUntranslatedError } = await import("@/lib/sarvam/client");
-  const { languageCode, scriptMatchesLanguage } = await import("@/lib/sarvam/languages");
-  const { translateBatchConfig, batchLooksUntranslated, assembleTranslationResult } = await import("@/lib/translate/translate");
-  const { runBatch } = await import("@/lib/vision/structured");
-
-  const log: string[] = [];
-  const buf = readFileSync(join(itemDir(item.id), item.source));
-  const target = item.target_language;
-
-  let read: PageText[] | null = null;
-  let ocrText: string | null = null;
-  try {
-    read = (await sarvamRead(item)).pages;
-    ocrText = joinPages(read).trim() || null;
-    if (!read.some((p) => p.text.trim())) ocrText = null;
-  } catch (e) {
-    log.push(`sarvam read failed → vision: ${(e as Error).message}`);
-  }
-
-  let translated: string | null = null;
-  if (ocrText) {
-    const targetCode = languageCode(target);
-    const sourceCode = await identifyLanguage(ocrText).catch(() => null);
-    log.push(`lid=${sourceCode} target=${targetCode}`);
-    if (!targetCode || !sourceCode) {
-      log.push("no language pair → Claude translates");
-    } else if (!scriptMatchesLanguage(ocrText, sourceCode)) {
-      log.push("lid script mismatch → Claude translates");
-    } else if (sourceCode === targetCode) {
-      translated = ocrText;
-      log.push("already in target language");
-    } else {
-      try {
-        translated = await translatePageText(ocrText, sourceCode, targetCode);
-        addCost({ provider: "sarvam", model: "translate", chars: ocrText.length, usd: (ocrText.length / 10000) * 20 / 86 });
-        if (!translated.trim()) translated = null;
-      } catch (e) {
-        log.push(`sarvam translate → Claude translates: ${e instanceof SarvamUntranslatedError ? "untranslated echo" : (e as Error).message}`);
-      }
-    }
-  }
-
-  const claudeInput = translated ?? ocrText;
-  const mode = translated ? "pretranslated" : ocrText ? "text" : "vision";
-  log.push(`mode=${mode}`);
-  const cfg = translateBatchConfig(target, mode);
-  const plan = { index: 0, pageStart: 0, pageEnd: item.pages - 1 };
-  let parsed = await runBatch(buf, "application/pdf", "source.pdf", plan, cfg.prompt, cfg.feature, cfg.model, cfg.schema, claudeInput);
-  if (cfg.model && batchLooksUntranslated(parsed, target, claudeInput)) {
-    log.push(`escalated from ${cfg.model}`);
-    parsed = await runBatch(buf, "application/pdf", "source.pdf", plan, cfg.prompt, cfg.feature, undefined, cfg.schema, claudeInput);
-  }
-  if (!parsed) log.push("structuring batch failed");
-  const result: TranslationResult = assembleTranslationResult([parsed], "pdf", target);
-  return { transcript: read, translation: blocksToText(result.blocks), flagged: result.flaggedCount, log };
-};
+// The old Sarvam pipeline ("prod") was removed with its production code on
+// 2026-12-22. Its scores stay in results/prod for comparison.
 
 // ── one-pass vision on a current model ─────────────────────────────────────
 /**
@@ -129,7 +66,7 @@ export const prod: System = async (item) => {
 export function visionDirect(model: string, effort: "medium" | "high" | "xhigh", extra = ""): System {
   return async (item) => {
     const { translateBatchConfig, assembleTranslationResult } = await import("@/lib/translate/translate");
-    const { prompt } = translateBatchConfig(item.target_language, "vision");
+    const { prompt } = translateBatchConfig(item.target_language);
     const images = (await mapLimit(pagePaths(item), 4, (p) => pageImages(p, 0))).flat();
     const raw = await claudeText({ model, effort, content: [...images, { type: "text", text: extra ? `${prompt}\n\n${extra}` : prompt }] });
     const { parseJson } = await import("./common.mts");
@@ -169,7 +106,6 @@ export const routed: System = async (item) => {
 const FLAG_STRICT = `Handwritten, faint or photographed text needs one more rule. For every name, number, date, amount, place, police station or section whose characters you cannot read with certainty from the page itself, set "flagged":true and say in "note" what the alternatives are (for example "4 or 9", "Ramesh or Rajesh"). Read each such item from its own handwriting: never fill it in from context, such as the station a letter is addressed to, a nearby date, or what would make sense. If the writing is clear, do not flag it.`;
 
 export const SYSTEMS: Record<string, () => System> = {
-  prod: () => prod,
   routed: () => routed,
   "opus55-vision": () => visionDirect("claude-opus-5-5", "high"),
   "sonnet55-vision": () => visionDirect("claude-sonnet-5-5", "high"),

@@ -6,7 +6,7 @@ import { uploadToR2 } from "@/lib/r2";
 import { expireStaleTranslations } from "@/lib/translate/expire";
 import { planBatches } from "@/lib/vision/structured";
 import { enqueueBatches } from "@/lib/jobs/batches";
-import { isSupportedLanguage, LANGUAGE_NAMES } from "@/lib/sarvam/languages";
+import { isSupportedLanguage, LANGUAGE_NAMES } from "@/lib/translate/languages";
 import { mirrorJobStatus } from "@/lib/firebase-admin";
 import { logError } from "@/lib/error-logger";
 import { track } from "@/lib/analytics/server";
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
 
     // Enqueue one batch row per planned page range; the cron worker drains them.
     // Every unit goes straight to Claude, which reads the pages itself (see
-    // lib/translate/run.ts for why Sarvam is no longer in this path).
+    // lib/translate/run.ts).
     await enqueueBatches(job.id, "translate", plan.batches);
     track(EVENTS.TRANSLATE_STARTED, {
       userId: user.id,

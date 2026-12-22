@@ -6,8 +6,8 @@
  * Devanagari/regional scripts, stamps — more reliably than a general vision
  * model, at ₹0.50/page. It returns per-page Markdown, NOT the typed block model
  * this app renders from, so it only replaces the *reading* half of the old
- * single Claude vision pass; Claude still structures (and, for the translation
- * feature, translates) that text into blocks. See src/lib/jobs/sarvam-ocr.ts.
+ * single Claude vision pass; Claude still structures that text into blocks.
+ * Translation does not use Sarvam. See src/lib/jobs/sarvam-ocr.ts.
  *
  * The API is asynchronous: submit a digitise job, poll its status until terminal,
  * then fetch results. We use GET /results (plain JSON) rather than /download-url
@@ -19,8 +19,6 @@
  *     one cannot be bought around, so the queue rate-limits itself.
  */
 
-import { scriptOf, countScript, stripGlosses } from "./languages";
-
 const BASE_URL = process.env.SARVAM_BASE_URL?.trim() || "https://api.sarvam.ai";
 
 /** Sarvam's per-job page cap. A batch unit must never exceed this. */
@@ -29,27 +27,6 @@ export const SARVAM_MAX_PAGES_PER_JOB = 10;
 /** Account-wide requests/minute for Doc AI. Same on every plan — not raisable. */
 export const SARVAM_RATE_LIMIT_PER_MIN =
   Number(process.env.SARVAM_RATE_LIMIT_PER_MIN) || 10;
-
-/** Max input characters for one /translate call on sarvam-translate:v1. Kept a
- *  little under the documented 2000 so a chunk can't trip the limit on rounding. */
-export const SARVAM_TRANSLATE_MAX_CHARS =
-  Number(process.env.SARVAM_TRANSLATE_MAX_CHARS) || 1800;
-
-/** Max input characters for /text-lid. */
-const LID_MAX_CHARS = 1000;
-
-/**
- * The page markers {@link getDigitiseText} inserts between pages.
- *
- * They are ours, not the document's, and they are ASCII — which turned out to
- * matter enormously. Sent to /text-lid at the head of the sample, the single
- * leading "--- page 1 ---" was enough to make it answer `en-IN` for a page that
- * is 96.6% Devanagari. With the marker stripped the same text identifies as
- * `hi-IN`, as does every other sample from the same document. That one wrong
- * answer is what made the pipeline skip translation and hand a user their own
- * Hindi back as a finished English translation.
- */
-const PAGE_MARKER = /^--- page \d+ ---$/gm;
 
 /** Out of Sarvam credits (HTTP 402). The whole pipeline falls back to Claude
  *  vision when this happens, and the worker logs a critical "top up" alarm. */
@@ -66,23 +43,6 @@ export class SarvamRateLimitError extends Error {
   constructor(message = "Sarvam rate limit exceeded") {
     super(message);
     this.name = "SarvamRateLimitError";
-  }
-}
-
-/**
- * Sarvam answered 200 but did not translate — the output is the input echoed
- * back, or still carries most of its source-script text.
- *
- * This is the failure mode that shipped a half-Hindi document to a user: every
- * other guard in the pipeline tests for absence or an HTTP error, and an echo is
- * neither. It is deliberately NOT retried, here or at the queue level: measured
- * on real chunks, whether /translate engages is deterministic per chunk (5/5 or
- * 0/5), so a retry only buys a second bill. The unit goes straight to Claude.
- */
-export class SarvamUntranslatedError extends Error {
-  constructor(message = "Sarvam returned untranslated text") {
-    super(message);
-    this.name = "SarvamUntranslatedError";
   }
 }
 
@@ -211,269 +171,6 @@ export async function getJobStatus(jobId: string): Promise<SarvamStatus> {
     pagesSucceeded: data.usage?.pages_succeeded ?? 0,
     pagesFailed: data.usage?.pages_failed ?? 0,
   };
-}
-
-/**
- * Detect the source language of a document.
- *
- * Needed because sarvam-translate:v1 requires an explicit `source_language_code`
- * (only the older mayura:v1 accepts "auto"), and the source language is exactly
- * what this product does not know up front — it's auto-detected per upload.
- *
- * Returns null when the language can't be determined OR isn't one of the 11
- * languages /text-lid covers (it recognises fewer languages than /translate can
- * translate — Urdu, Assamese, Santali and others are absent). A null return is a
- * signal to translate with Claude instead, not an error.
- */
-/**
- * The sample sent to /text-lid. Exported so the marker-stripping that fixed a
- * production misdetection is covered by a test without a live API call.
- */
-export function lidSample(text: string): string {
-  return text.replace(PAGE_MARKER, "").trim().slice(0, LID_MAX_CHARS);
-}
-
-export async function identifyLanguage(text: string): Promise<string | null> {
-  // Strip our own page markers first — see PAGE_MARKER. Sampling from the head
-  // of the text is otherwise the right choice; it is only the injected ASCII
-  // that misleads the detector.
-  const sample = lidSample(text);
-  if (!sample) return null;
-
-  const res = await fetch(`${BASE_URL}/text-lid`, {
-    method: "POST",
-    headers: { "api-subscription-key": apiKey(), "Content-Type": "application/json" },
-    body: JSON.stringify({ input: sample }),
-  });
-  if (!res.ok) await raiseFor(res, "Sarvam language detection");
-
-  const data = (await res.json()) as { language_code?: string | null };
-  const code = data.language_code?.trim();
-  return code || null;
-}
-
-/** Greedily pack pieces into strings of at most `max` chars, joined by `sep`. */
-function pack(pieces: string[], max: number, sep: string): string[] {
-  const out: string[] = [];
-  let cur = "";
-  for (const p of pieces) {
-    if (cur && cur.length + sep.length + p.length > max) {
-      out.push(cur);
-      cur = p;
-    } else {
-      cur = cur ? cur + sep + p : p;
-    }
-  }
-  if (cur) out.push(cur);
-  return out;
-}
-
-/**
- * Split text into translate-sized chunks, always breaking at whitespace.
- *
- * Boundaries are chosen in decreasing order of preference: paragraph break,
- * then sentence end (including the Devanagari danda ।), then word break. The
- * word-break level is what makes this safe — an earlier version hard-split at a
- * fixed offset, which could slice a word in half and send each half to the
- * translator separately, silently corrupting the text. A chunk boundary costs
- * some cross-sentence context; splitting a word costs correctness.
- *
- * The only case that still hard-splits is a single "word" longer than the limit,
- * which is not natural language (an unbroken 1,800-character token) and cannot
- * be divided any other way.
- */
-export function chunkForTranslate(
-  text: string,
-  maxChars: number = SARVAM_TRANSLATE_MAX_CHARS
-): string[] {
-  const units: string[] = [];
-
-  for (const para of text.split(/\n{2,}/)) {
-    const block = para.trim();
-    if (!block) continue;
-    if (block.length <= maxChars) {
-      units.push(block);
-      continue;
-    }
-
-    // Too long for one request: break on sentence ends, keeping each terminator
-    // with its sentence.
-    for (const sentence of pack(block.split(/(?<=[.!?।])\s+/), maxChars, " ")) {
-      if (sentence.length <= maxChars) {
-        units.push(sentence);
-        continue;
-      }
-      // A single sentence over the limit: fall back to word boundaries.
-      for (const words of pack(sentence.split(/\s+/), maxChars, " ")) {
-        if (words.length <= maxChars) {
-          units.push(words);
-          continue;
-        }
-        // One unbroken token longer than the limit — nothing left but to cut it.
-        for (let i = 0; i < words.length; i += maxChars) {
-          units.push(words.slice(i, i + maxChars));
-        }
-      }
-    }
-  }
-
-  // Pack units back up to the limit so we spend as few requests as possible.
-  return pack(units, maxChars, "\n\n");
-}
-
-/**
- * Strip the conversational preamble `sarvam-translate:v1` sometimes prefixes.
- *
- * It is an instruction-tuned LLM, not a classical MT engine, so it occasionally
- * answers in chat register — "Here is the translation of the Hindi text to
- * English:" — and that line was landing verbatim in users' documents, because the
- * downstream structuring pass is (correctly) forbidden from editing the
- * translation of record. Only a leading line is stripped, and only when real
- * content follows it, so a sentence that legitimately begins this way survives.
- */
-export function stripPreamble(text: string): string {
-  const stripped = text.replace(
-    /^\s*(?:sure[,.!]?\s*)?(?:here(?:'s| is)|below is|this is)\b[^:\n]{0,80}\btranslat\w*[^:\n]{0,80}:[ \t]*\n?/i,
-    ""
-  );
-  return stripped.trim() ? stripped : text;
-}
-
-/**
- * How much of a chunk's source-script text may survive translation before we
- * call it untranslated. Proper nouns are transliterated rather than copied, so a
- * genuine translation retains very little; a quarter is far above the noise
- * floor and well below a partial echo.
- */
-const UNTRANSLATED_RATIO = 0.25;
-
-/** Below this much source-script input the ratio isn't meaningful — a chunk that
- *  is already mostly in the target language has nothing to measure. */
-const MIN_SOURCE_SCRIPT_CHARS = 40;
-
-/**
- * Whether `output` looks like `input` that was never translated.
- *
- * Two signals, cheapest first: an exact echo (modulo whitespace), then how much
- * source-script text survived. The script test is skipped when source and target
- * share a script (Hindi→Marathi) or either script is unknown — there the echo
- * test is all we have, and a missed detection is safer than falsely dumping
- * every unit onto the expensive fallback path.
- */
-export function isUntranslated(
-  input: string,
-  output: string,
-  sourceCode: string,
-  targetCode: string
-): boolean {
-  const norm = (t: string) => t.replace(/\s+/g, " ").trim();
-  if (!norm(output)) return true;
-  if (norm(output) === norm(input)) return true;
-
-  const source = scriptOf(sourceCode);
-  const target = scriptOf(targetCode);
-  if (!source || !target || source === target) return false;
-
-  // Bilingual glosses are removed from BOTH sides first. On a pre-printed
-  // bilingual form ("S.No. Evidence (क्र.सं.)"), a correct translation keeps
-  // every label, so the surviving-script ratio approached 1 and the chunk was
-  // declared an echo — which is how a 50-page case diary ended up doing three
-  // full translation passes over text that had been translated on the first.
-  // The verbatim-echo test above runs on the raw strings and is unaffected.
-  const strippedIn = stripGlosses(input, target);
-  const before = countScript(strippedIn, source);
-  if (before < MIN_SOURCE_SCRIPT_CHARS) return false;
-  return countScript(stripGlosses(output, target), source) / before > UNTRANSLATED_RATIO;
-}
-
-/** One POST to /translate. */
-async function postTranslate(
-  input: string,
-  sourceCode: string,
-  targetCode: string
-): Promise<string> {
-  const res = await fetch(`${BASE_URL}/translate`, {
-    method: "POST",
-    headers: { "api-subscription-key": apiKey(), "Content-Type": "application/json" },
-    body: JSON.stringify({
-      input,
-      source_language_code: sourceCode,
-      target_language_code: targetCode,
-      model: "sarvam-translate:v1",
-      // Legal documents: keep numerals in the international form the source uses,
-      // so section numbers, dates and case numbers stay recognisable.
-      numerals_format: "international",
-    }),
-  });
-  if (!res.ok) await raiseFor(res, "Sarvam translate");
-
-  const data = (await res.json()) as { translated_text?: string };
-  return data.translated_text ?? "";
-}
-
-/**
- * Translate one chunk (≤ SARVAM_TRANSLATE_MAX_CHARS), verifying that it actually
- * came back translated.
- *
- * A 200 response is not evidence of success here, so the output is checked. There
- * is deliberately NO retry: measured on four real chunks from a Gazette of India
- * page, five attempts each, every chunk was either translated 5/5 or echoed 5/5 —
- * whether `sarvam-translate:v1` engages with a chunk is a property of the chunk,
- * not of sampling. A retry would have salvaged none of those 20 attempts while
- * doubling the Sarvam bill on exactly the chunks already heading for the fallback.
- * Claude handles them from here.
- */
-async function translateChunk(
-  input: string,
-  sourceCode: string,
-  targetCode: string
-): Promise<string> {
-  const text = stripPreamble(await postTranslate(input, sourceCode, targetCode));
-  if (!isUntranslated(input, text, sourceCode, targetCode)) return text;
-  throw new SarvamUntranslatedError(
-    `Chunk came back untranslated (${sourceCode}→${targetCode}, ${input.length} chars): ` +
-      `"${input.slice(0, 80).replace(/\s+/g, " ")}…"`
-  );
-}
-
-/**
- * Translate page-marked Markdown, preserving the "--- page N ---" markers.
- *
- * Markers are re-emitted untranslated and chunks never span a page, so the
- * downstream structuring pass can still tell where pages break and drop repeated
- * running headers. Chunks within a page run with bounded concurrency — the
- * account-wide translate limit is 60 req/min, and a 10-page unit is ~15-20 calls.
- */
-export async function translatePageText(
-  text: string,
-  sourceCode: string,
-  targetCode: string,
-  concurrency = 3
-): Promise<string> {
-  const out: string[] = [];
-
-  // Split on the page markers this module's getDigitiseText() emits (see
-  // PAGE_MARKER), keeping them so the structuring pass can still see page breaks.
-  const sections = text.split(/^(--- page \d+ ---)$/m);
-  for (let i = 0; i < sections.length; i++) {
-    const section = sections[i];
-    if (/^--- page \d+ ---$/.test(section)) { out.push(section); continue; }
-    const body = section.trim();
-    if (!body) continue;
-
-    const chunks = chunkForTranslate(body);
-    const translated: string[] = new Array(chunks.length);
-    for (let start = 0; start < chunks.length; start += concurrency) {
-      const slice = chunks.slice(start, start + concurrency);
-      const results = await Promise.all(
-        slice.map((c) => translateChunk(c, sourceCode, targetCode))
-      );
-      results.forEach((r, j) => (translated[start + j] = r));
-    }
-    out.push(translated.join("\n\n"));
-  }
-
-  return out.join("\n").trim();
 }
 
 export interface SarvamDigitiseText {

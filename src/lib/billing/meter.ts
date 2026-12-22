@@ -19,10 +19,8 @@ import {
   claudeCostInr,
   voyageCostInr,
   sarvamCostInr,
-  sarvamTranslateCostInr,
   inrToCredits,
   SARVAM_MODEL_KEY,
-  SARVAM_TRANSLATE_MODEL_KEY,
   type ClaudeUsage,
 } from "./cost";
 import { debit, isUnlimited, type DebitResult } from "./credits";
@@ -30,12 +28,11 @@ import { debit, isUnlimited, type DebitResult } from "./credits";
 export type Feature = "chat" | "workspace_chat" | "translate" | "ocr" | "ingest";
 
 interface Line {
-  provider: "claude" | "voyage" | "sarvam" | "sarvam_translate";
+  provider: "claude" | "voyage" | "sarvam";
   model: string;
   usage: ClaudeUsage; // claude
   tokens: number; // voyage
   pages: number; // sarvam doc-ai — priced per page
-  chars: number; // sarvam translate — priced per character
 }
 
 interface MeterCtx {
@@ -59,18 +56,18 @@ export function isEnforced(): boolean {
 export function addClaudeUsage(model: string, usage: ClaudeUsage | undefined | null): void {
   const ctx = als.getStore();
   if (!ctx || !usage) return;
-  ctx.lines.push({ provider: "claude", model, usage, tokens: 0, pages: 0, chars: 0 });
+  ctx.lines.push({ provider: "claude", model, usage, tokens: 0, pages: 0 });
 }
 
 /** Record one Voyage embed/rerank call's token usage against the active meter. */
 export function addVoyageUsage(model: string, totalTokens: number | undefined | null): void {
   const ctx = als.getStore();
   if (!ctx || !totalTokens) return;
-  ctx.lines.push({ provider: "voyage", model, usage: {}, tokens: totalTokens, pages: 0, chars: 0 });
+  ctx.lines.push({ provider: "voyage", model, usage: {}, tokens: totalTokens, pages: 0 });
 }
 
 /** Record a Sarvam Doc AI read against the active meter. Priced per page, so a
- *  job's total COGS is this plus any translation chars plus the Claude tokens
+ *  job's total COGS is this plus the Claude tokens
  *  spent structuring — all landing on one usage_events row via the shared refId. */
 export function addSarvamUsage(pages: number | undefined | null): void {
   const ctx = als.getStore();
@@ -81,21 +78,6 @@ export function addSarvamUsage(pages: number | undefined | null): void {
     usage: {},
     tokens: 0,
     pages,
-    chars: 0,
-  });
-}
-
-/** Record a Sarvam /translate call against the active meter, in source characters. */
-export function addSarvamTranslateUsage(chars: number | undefined | null): void {
-  const ctx = als.getStore();
-  if (!ctx || !chars) return;
-  ctx.lines.push({
-    provider: "sarvam_translate",
-    model: SARVAM_TRANSLATE_MODEL_KEY,
-    usage: {},
-    tokens: 0,
-    pages: 0,
-    chars,
   });
 }
 
@@ -143,7 +125,6 @@ function summarize(lines: Line[]) {
       cacheW: number;
       tok: number;
       pages: number;
-      chars: number;
     }
   > = {};
   for (const l of lines) {
@@ -154,7 +135,6 @@ function summarize(lines: Line[]) {
       cacheW: 0,
       tok: 0,
       pages: 0,
-      chars: 0,
     });
     if (l.provider === "claude") {
       costInr += claudeCostInr(l.model, l.usage);
@@ -165,9 +145,6 @@ function summarize(lines: Line[]) {
     } else if (l.provider === "sarvam") {
       costInr += sarvamCostInr(l.pages);
       b.pages += l.pages;
-    } else if (l.provider === "sarvam_translate") {
-      costInr += sarvamTranslateCostInr(l.chars);
-      b.chars += l.chars;
     } else {
       costInr += voyageCostInr(l.model, l.tokens);
       b.tok += l.tokens;

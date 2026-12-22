@@ -3,8 +3,8 @@
  * its model, and merge the results back into one batch result.
  *
  * Every translation is a single vision pass: the model reads the page, translates
- * and structures it in one call. Sarvam is no longer in this path. On the eval it
- * was the main source of errors: its reading had 23% character error on real
+ * and structures it in one call. Sarvam used to read and translate first and was
+ * removed. On the eval it was the main source of errors: its reading had 23% character error on real
  * handwritten pages against 7.5% for Opus 5.5 reading the page itself, and its
  * language detection often answered English or nothing for Hindi pages, which
  * then went untranslated. Only 14 of 39 documents came out usable from the old
@@ -94,13 +94,13 @@ export async function runTranslationBatch(input: TranslateBatchInput): Promise<P
   if (kind === "text") {
     // Same prompt a DOCX always got: the "text" framing is about OCR errors,
     // which a Word file doesn't have.
-    const { prompt } = translateBatchConfig(targetLanguage, "vision", glossary);
+    const { prompt } = translateBatchConfig(targetLanguage, glossary);
     return translateRun(input, { route: "easy", pageStart: batch.pageStart, pageEnd: batch.pageEnd }, prompt);
   }
 
   const pages = await routeBatchPages(buffer, kind, imageMediaType(mime, filename), batch);
   const runs = groupRuns(pages);
-  const { prompt } = translateBatchConfig(targetLanguage, "vision", glossary);
+  const { prompt } = translateBatchConfig(targetLanguage, glossary);
 
   // Runs are independent calls; run them side by side so a mixed batch takes as
   // long as its slowest run, not the sum.

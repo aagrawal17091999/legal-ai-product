@@ -18,13 +18,11 @@ export type JobKind = "ocr" | "translate";
 /**
  * Statuses meaning a unit is not yet terminally settled — `done`/`failed` are
  * terminal, everything else is outstanding. Includes the Sarvam OCR-read
- * lifecycle (ocr_pending/ocr_submitted) and the Sarvam translate lifecycle
- * (xlate_pending/xlate_processing) so a job mid-flight through Sarvam is
+ * lifecycle (ocr_pending/ocr_submitted) so a job mid-flight through Sarvam is
  * neither prematurely assembled nor failed by the completion check.
  */
 const OUTSTANDING_SQL =
-  "('ocr_pending', 'ocr_submitted', 'xlate_pending', 'xlate_processing', " +
-  "'pending', 'processing')";
+  "('ocr_pending', 'ocr_submitted', 'pending', 'processing')";
 
 /** Give a batch this many tries before it's marked permanently failed. */
 export const MAX_BATCH_ATTEMPTS = 3;
@@ -78,8 +76,6 @@ export interface BatchRow {
   status:
     | "ocr_pending"
     | "ocr_submitted"
-    | "xlate_pending"
-    | "xlate_processing"
     | "pending"
     | "processing"
     | "done"
@@ -93,12 +89,6 @@ export interface BatchRow {
   sarvam_pages: number | null;
   /** Reading attempts spent on Sarvam — separate from `attempts` (Claude's budget). */
   sarvam_attempts: number;
-  /** Target-language text from Sarvam /translate; null = Claude translates too. */
-  translated_text: string | null;
-  /** Source language detected by Sarvam (BCP-47) — authoritative once the text
-   *  handed to Claude is already translated. */
-  source_language: string | null;
-  xlate_attempts: number;
 }
 
 /** Source info needed to (re)build a job's vision requests, used by the worker. */
@@ -267,7 +257,7 @@ export async function jobBatchState(jobId: string): Promise<JobBatchState> {
   return {
     total,
     // Everything that isn't terminally done/failed is still outstanding — this
-    // covers the Sarvam read/translate stages without enumerating them.
+    // covers the Sarvam read stage without enumerating them.
     outstanding: total - done - failed,
     failed,
     done,
@@ -480,10 +470,8 @@ export async function findSarvamInFlight(limit = 25): Promise<BatchRow[]> {
 }
 
 /**
- * Store Sarvam's extracted text and advance the unit to its next stage:
- *   - a TRANSLATION unit goes to `xlate_pending` so Sarvam can translate the text;
- *   - an OCR unit has nothing to translate, so it goes straight to `pending`
- *     for the Claude structuring phase.
+ * Store Sarvam's extracted text and hand the unit to the Claude structuring
+ * phase (`pending`).
  *
  * Guarded on `ocr_submitted` so two overlapping pollers can't both advance (and
  * both meter) the same unit; returns true only for the winner.
@@ -495,126 +483,12 @@ export async function completeSarvamOcr(
 ): Promise<boolean> {
   const res = await pool.query(
     `UPDATE job_batches
-        SET status = CASE
-                       WHEN job_kind = 'translate' THEN 'xlate_pending'
-                       ELSE 'pending'
-                     END,
+        SET status = 'pending',
             ocr_text = $2, sarvam_pages = $3, error = NULL, updated_at = NOW()
       WHERE id = $1 AND status = 'ocr_submitted'`,
     [id, text, pages]
   );
   return (res.rowCount ?? 0) > 0;
-}
-
-// ── Sarvam translation stage (jobs/sarvam-ocr.ts) ────────────────────────────
-// Translation units are translated by Sarvam /translate before Claude structures
-// them, so Claude neither reads nor translates — only parses prose into blocks.
-
-/** How many times a unit may be sent to Sarvam /translate before Claude does it. */
-export const MAX_XLATE_ATTEMPTS = Number(process.env.SARVAM_XLATE_MAX_ATTEMPTS) || 3;
-
-/**
- * Claim units for translation, leasing them like the Claude drain does.
- *
- * Runnable = `xlate_pending`, or `xlate_processing` whose lease expired (the
- * worker holding it died). Throughput is bounded by the caller's `limit` rather
- * than a sliding window: one unit is ~15-20 /translate calls, and the endpoint
- * allows 60/min, so a few units per tick is the ceiling. See sarvam-ocr.ts.
- */
-export async function claimXlateBatches(limit: number): Promise<BatchRow[]> {
-  const { rows } = await pool.query<BatchRow>(
-    `WITH c AS (
-       SELECT id FROM job_batches
-        WHERE (status = 'xlate_pending' AND xlate_attempts < $2)
-           OR (status = 'xlate_processing' AND locked_at < NOW() - ($3 * INTERVAL '1 millisecond'))
-        ORDER BY created_at, batch_index
-        LIMIT $1
-        FOR UPDATE SKIP LOCKED
-     )
-     UPDATE job_batches b
-        SET status = 'xlate_processing', locked_at = NOW(),
-            xlate_attempts = b.xlate_attempts + 1, updated_at = NOW()
-       FROM c WHERE b.id = c.id
-     RETURNING b.*`,
-    [limit, MAX_XLATE_ATTEMPTS, BATCH_LEASE_MS]
-  );
-  return rows;
-}
-
-/**
- * Store the translated text plus the detected source language, and hand the unit
- * to the Claude structuring phase. Guarded on `xlate_processing` so a reclaimed
- * lease can't double-advance the unit.
- */
-export async function completeXlate(
-  id: string,
-  translatedText: string,
-  sourceLanguage: string | null
-): Promise<boolean> {
-  const res = await pool.query(
-    `UPDATE job_batches
-        SET status = 'pending',
-            translated_text = $2, source_language = $3, error = NULL, updated_at = NOW()
-      WHERE id = $1 AND status = 'xlate_processing'`,
-    [id, translatedText, sourceLanguage]
-  );
-  return (res.rowCount ?? 0) > 0;
-}
-
-/**
- * Give up on translating this unit with Sarvam and let Claude translate it while
- * structuring — the behaviour before this stage existed. Used when the source
- * language can't be detected (/text-lid covers fewer languages than /translate),
- * when Sarvam errors, or when attempts run out. The unit KEEPS its ocr_text, so
- * Claude still works from Sarvam's read rather than re-reading the pixels.
- */
-export async function fallbackToClaudeTranslation(
-  ids: string[],
-  reason: string
-): Promise<void> {
-  if (ids.length === 0) return;
-  await pool.query(
-    `UPDATE job_batches
-        SET status = 'pending',
-            translated_text = NULL, error = $2, updated_at = NOW()
-      WHERE id = ANY($1::uuid[])`,
-    [ids, reason]
-  );
-}
-
-/**
- * Return a unit to the translation queue for a later tick — used when Sarvam
- * throttles us mid-unit. `xlate_attempts` (incremented at claim time) is kept, so
- * a persistently-throttling translate endpoint eventually exhausts the unit and
- * revertExhaustedXlateUnits() hands it to Claude instead of looping forever.
- */
-export async function requeueXlateUnits(ids: string[], reason: string): Promise<void> {
-  if (ids.length === 0) return;
-  await pool.query(
-    `UPDATE job_batches
-        SET status = 'xlate_pending', error = $2, updated_at = NOW()
-      WHERE id = ANY($1::uuid[]) AND status = 'xlate_processing'`,
-    [ids, reason]
-  );
-}
-
-/**
- * Backstop for the translation stage: a unit that exhausted its translate
- * attempts is handed to Claude rather than left cycling in the queue until the
- * 30-minute stale sweep fails the whole job. Returns affected job ids.
- */
-export async function revertExhaustedXlateUnits(): Promise<string[]> {
-  const { rows } = await pool.query<{ job_id: string }>(
-    `UPDATE job_batches
-        SET status = 'pending',
-            translated_text = NULL,
-            error = 'Translation service unavailable; translating normally.',
-            updated_at = NOW()
-      WHERE status = 'xlate_pending' AND xlate_attempts >= $1
-      RETURNING job_id`,
-    [MAX_XLATE_ATTEMPTS]
-  );
-  return [...new Set(rows.map((r) => r.job_id))];
 }
 
 /**

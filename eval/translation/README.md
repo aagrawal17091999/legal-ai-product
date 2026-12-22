@@ -67,16 +67,16 @@ npm run eval:translate -- draft
 node eval/translation/review/server.mjs          # http://localhost:4317
 
 # 3. Run and score systems
-npm run eval:translate -- run --system prod
-npm run eval:translate -- score --system prod
-npm run eval:translate -- report prod v2-opus
+npm run eval:translate -- run --system routed
+npm run eval:translate -- score --system routed
+npm run eval:translate -- report routed prod v2-opus
 ```
 
 Systems are defined in `harness/systems.mts`:
 
-- `prod`: today's production pipeline, called through the real code in `src/lib`
-  (Sarvam read, Sarvam translate, Claude Haiku 4.5 structuring with Sonnet 4.6
-  escalation, Claude vision fallback).
+- `prod`: the old Sarvam pipeline (Sarvam read, Sarvam translate, Claude Haiku 4.5
+  structuring with Sonnet 4.6 escalation). Its code was removed on 2026-12-22;
+  its scores stay in `results/prod` for comparison and it can no longer be re-run.
 - `opus55-vision`, `sonnet55-vision`: production's one-pass vision prompt on a
   current model, with page images instead of a PDF block.
 - `v2-opus`, `v2-mixed`, `v2-opus-single`: the proposed pipeline (`harness/v2.mts`):
@@ -118,7 +118,7 @@ These pages have no reference translation. They are scored by [harness/realdocs.
 
 ```bash
 R="node --experimental-strip-types --import ./scripts/ts-test-register.mjs eval/translation/harness/realdocs.mts"
-# run each step with: $R read | adjudicate | facts | judge --systems opus55-vision,sonnet55-vision,prod | pairwise | report --systems ...
+# run each step with: $R read | adjudicate | facts | judge --systems routed,opus55-vision,sonnet55-vision | pairwise | report --systems ...
 ```
 
 ## Page routing

@@ -15,7 +15,6 @@ import {
   jobTable,
   getJobSource,
   revertStuckSarvamUnits,
-  revertExhaustedXlateUnits,
   STALE_JOB_MESSAGE,
   type BatchRow,
   type JobKind,
@@ -24,7 +23,6 @@ import {
 import {
   submitSarvamOcrBatches,
   pollSarvamOcrBatches,
-  runSarvamTranslations,
 } from "@/lib/jobs/sarvam-ocr";
 import { isSarvamEnabled } from "@/lib/sarvam/client";
 import { ocrBatchConfig } from "@/lib/ocr/ocr";
@@ -133,7 +131,6 @@ async function processOne(
     async () => {
       // Translation: every page is routed to Sonnet or Opus by how hard it is to
       // read, and the model reads the page itself (see lib/translate/run.ts).
-      // Any Sarvam text left on a unit from before this change is ignored.
       const r =
         batch.job_kind === "translate"
           ? await runTranslationBatch({
@@ -301,8 +298,6 @@ export async function GET(request: NextRequest) {
     let sarvamSubmitted = 0;
     let sarvamDone = 0;
     let sarvamFellBack = 0;
-    let xlateDone = 0;
-    let xlateFellBack = 0;
     if (!isPeer) {
       for (const kind of ["ocr", "translate"] as const) {
         const stale = await failStalledJobs(kind);
@@ -349,25 +344,10 @@ export async function GET(request: NextRequest) {
               metadata: { jobIds: stuck },
             });
           }
-          const exhausted = await revertExhaustedXlateUnits();
-          if (exhausted.length > 0) {
-            logError({
-              category: "extraction",
-              message: `Reverted ${exhausted.length} job(s) to Claude translation after Sarvam retries ran out`,
-              severity: "warning",
-              endpoint: "/api/cron/process-batches",
-              metadata: { jobIds: exhausted },
-            });
-          }
           sarvamSubmitted = await submitSarvamOcrBatches();
           const polled = await pollSarvamOcrBatches();
           sarvamDone = polled.done;
           sarvamFellBack = polled.fellBack;
-          // Translate whatever the read stage has produced. Runs after the poll
-          // so text read on THIS tick can be translated on the same tick.
-          const xlated = await runSarvamTranslations();
-          xlateDone = xlated.done;
-          xlateFellBack = xlated.fellBack;
         } catch (err) {
           logError({
             category: "extraction",
@@ -501,8 +481,6 @@ export async function GET(request: NextRequest) {
       sarvamSubmitted,
       sarvamDone,
       sarvamFellBack,
-      xlateDone,
-      xlateFellBack,
       pending,
       oldestAgeMs,
     });

@@ -101,7 +101,19 @@ before(async () => {
       markMeterUnbillable: () => {},
     },
   });
-  mock.module("@/lib/analytics/server", { namedExports: { track: () => {} } });
+  mock.module("@/lib/analytics/server", {
+    // Every export the turn runners import. A missing name fails the whole file
+    // at link time, so keep this in step with src/lib/analytics/server.ts.
+    namedExports: {
+      PROPERTY_MAX_CHARS: 255,
+      track: () => {},
+      identify: () => {},
+      setOnce: () => {},
+      increment: () => {},
+      preview: (text: string | null | undefined) => (text ? text.trim() : null),
+      filterProperties: () => ({}),
+    },
+  });
   mock.module("@/lib/error-logger", { namedExports: { logError: () => {} } });
 
   runner = await import("../turnRunner");

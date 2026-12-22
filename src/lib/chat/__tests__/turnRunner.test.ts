@@ -20,6 +20,7 @@ import { Pool } from "pg";
 
 const TEST_DB = process.env.TEST_DATABASE_URL;
 const skip = TEST_DB ? false : "set TEST_DATABASE_URL to run durable-turn tests";
+const PG_SCHEMA = "chat_turn_test";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, plan TEXT DEFAULT 'free');
@@ -60,7 +61,12 @@ class FakeAbortedError extends Error {
 
 before(async () => {
   if (!TEST_DB) return;
-  pool = new Pool({ connectionString: TEST_DB });
+  // Own schema: referrals.test.ts also creates a `users` table, with different
+  // columns, and node runs test files in parallel against the same database.
+  const setup = new Pool({ connectionString: TEST_DB, max: 1 });
+  await setup.query(`CREATE SCHEMA IF NOT EXISTS ${PG_SCHEMA}`);
+  await setup.end();
+  pool = new Pool({ connectionString: TEST_DB, options: `-c search_path=${PG_SCHEMA}` });
   await pool.query(SCHEMA);
 
   // Everything the runner touches beyond Postgres is stubbed: we are testing
@@ -115,7 +121,19 @@ before(async () => {
       markMeterUnbillable: () => {},
     },
   });
-  mock.module("@/lib/analytics/server", { namedExports: { track: () => {} } });
+  mock.module("@/lib/analytics/server", {
+    // Every export the turn runners import. A missing name fails the whole file
+    // at link time, so keep this in step with src/lib/analytics/server.ts.
+    namedExports: {
+      PROPERTY_MAX_CHARS: 255,
+      track: () => {},
+      identify: () => {},
+      setOnce: () => {},
+      increment: () => {},
+      preview: (text: string | null | undefined) => (text ? text.trim() : null),
+      filterProperties: () => ({}),
+    },
+  });
   mock.module("@/lib/error-logger", { namedExports: { logError: () => {} } });
 
   runner = await import("../turnRunner");
@@ -123,7 +141,7 @@ before(async () => {
 
 after(async () => {
   if (!TEST_DB) return;
-  await pool.query(`DROP TABLE IF EXISTS chat_messages, chat_sessions, users CASCADE`);
+  await pool.query(`DROP SCHEMA IF EXISTS ${PG_SCHEMA} CASCADE`);
   await pool.end();
 });
 

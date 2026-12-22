@@ -281,6 +281,32 @@ function emptyTrace(): RetrievalTrace {
 }
 
 /**
+ * ts_rank re-parses every matching chunk's text, so a broad query over the
+ * High Court partition costs ~0.36 ms per match: "quashing 498A FIR on
+ * settlement" matches 20k Delhi chunks and took 7.4 s. Past the cap this lane
+ * returns nothing for that query; the vector and metadata lanes still bring
+ * High Court hits, and a query that broad gets little from lexical ranking.
+ */
+const HC_FTS_TIMEOUT_MS = 1500;
+
+async function hcFtsRows(sql: string, params: unknown[]): Promise<Record<string, unknown>[]> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`SET LOCAL statement_timeout = '${HC_FTS_TIMEOUT_MS}ms'`);
+    const { rows } = await client.query(sql, params);
+    await client.query("COMMIT");
+    return rows;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    if ((err as { code?: string }).code === "57014") return [];
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/**
  * Chunk-level full-text search. Joins each chunk back to its case row so
  * filters (court, year, extraction metadata) can be applied and metadata
  * returned in one round-trip.
@@ -346,7 +372,7 @@ async function ftsChunks(
       ORDER BY rank DESC
       LIMIT ${limit}
     `;
-    const { rows } = await pool.query(sql, [...params, query]);
+    const rows = await hcFtsRows(sql, [...params, query]);
     hcCount = rows.length;
     for (const r of rows) results.push(toHit(r, "high_court_cases"));
   }
